@@ -13,9 +13,12 @@ use App\Http\Requests\Registration\VerifyPhoneRequest;
 use App\Services\Registration\BankDetailsService;
 use App\Services\Registration\CompanyDetailsService;
 use App\Services\Registration\PersonalDetailsService;
+use App\Http\Middleware\EnsureResellerRegistrationInvitation;
 use App\Services\Registration\RegistrationOtpService;
 use App\Services\Registration\RegistrationService;
+use Feeder\Core\Services\Bank\SriLankaBankBranchCatalog;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Illuminate\Validation\ValidationException;
 
@@ -27,23 +30,52 @@ class RegistrationController extends Controller
         private readonly PersonalDetailsService $personalDetailsService,
         private readonly CompanyDetailsService $companyDetailsService,
         private readonly BankDetailsService $bankDetailsService,
+        private readonly SriLankaBankBranchCatalog $sriLankaBankBranchCatalog,
     ) {}
 
-    public function create(): View
+    public function create(Request $request): View
     {
         return view('pages.auth.register', [
-            'referralCode' => request()->query('ref'),
+            'referralCode' => $this->resolvedInvitationCode($request),
+            'sriLankaBanks' => $this->sriLankaBankBranchCatalog->listBanks(),
+        ]);
+    }
+
+    public function listBanks(): JsonResponse
+    {
+        return response()->json([
+            'banks' => $this->sriLankaBankBranchCatalog->listBanks(),
+        ]);
+    }
+
+    public function listBranches(string $bankCode): JsonResponse
+    {
+        $branches = $this->sriLankaBankBranchCatalog->listBranchesForBank((string) $bankCode);
+
+        if ($branches === null) {
+            throw ValidationException::withMessages([
+                'bank_code' => 'Select a valid bank.',
+            ]);
+        }
+
+        return response()->json([
+            'bank_code' => (string) $bankCode,
+            'branches' => $branches,
         ]);
     }
 
     public function sendOtp(VerifyPhoneRequest $request): JsonResponse
     {
-        $result = $this->registrationOtpService->sendOtp($request->string('phone')->toString());
+        $result = $this->registrationOtpService->sendOtp(
+            phone: $request->string('phone')->toString(),
+            isoCode: 'LK',
+            clientIp: $request->ip(),
+        );
 
         return response()->json([
             'message' => 'OTP sent successfully.',
             'expires_in' => $result['expires_in'],
-            'otp' => $result['otp'],
+            'resend_available_in' => $result['resend_available_in'],
         ]);
     }
 
@@ -52,9 +84,9 @@ class RegistrationController extends Controller
         $phone = $request->string('phone')->toString();
         $otp = $request->string('otp')->toString();
 
-        if (!$this->registrationOtpService->verifyOtp($phone, $otp)) {
+        if (! $this->registrationOtpService->verifyOtp($phone, $otp, $request->ip())) {
             throw ValidationException::withMessages([
-                'otp' => 'Invalid OTP.',
+                'otp' => 'Invalid or expired OTP.',
             ]);
         }
 
@@ -76,18 +108,18 @@ class RegistrationController extends Controller
         SubmitRegistrationRequest $request
     ): JsonResponse {
         $phone = $request->string('phone')->toString();
-        $referralCode = $request->string('referral_code')->toString() ?: $request->string('ref')->toString();
+        $referralCode = $this->resolvedInvitationCode($request);
 
         if (! $this->registrationOtpService->isPhoneVerified($phone)) {
             throw ValidationException::withMessages([
-                'phone' => 'Phone number is not verified.',
+                'phone' => 'Phone number is not verified. Please verify OTP before continuing.',
             ]);
         }
 
         $user = $this->registrationService->createOrResumeRegistration(
             phone: $phone,
             password: $request->string('password')->toString(),
-            referralCode: $referralCode !== '' ? $referralCode : null,
+            referralCode: $referralCode,
         );
 
         $this->registrationOtpService->clear($phone);
@@ -177,11 +209,9 @@ class RegistrationController extends Controller
 
     public function submitApplication(SubmitApplicationRequest $request): JsonResponse
     {
-        $referralCode = $request->string('referral_code')->toString() ?: $request->string('ref')->toString();
-
         $user = $this->registrationService->submitApplication(
             $request->string('user_uuid')->toString(),
-            $referralCode !== '' ? $referralCode : null,
+            $this->resolvedInvitationCode($request),
         );
 
         return response()->json([
@@ -191,5 +221,24 @@ class RegistrationController extends Controller
                 'status' => $user->status,
             ],
         ]);
+    }
+
+    private function resolvedInvitationCode(Request $request): string
+    {
+        $fromAttribute = $request->attributes->get(EnsureResellerRegistrationInvitation::REQUEST_ATTRIBUTE);
+
+        if (is_string($fromAttribute) && trim($fromAttribute) !== '') {
+            return trim($fromAttribute);
+        }
+
+        $fromInput = $request->string('referral_code')->toString() ?: $request->string('ref')->toString();
+
+        if (trim($fromInput) === '') {
+            throw ValidationException::withMessages([
+                'ref' => 'A valid invitation link is required to register.',
+            ]);
+        }
+
+        return trim($fromInput);
     }
 }

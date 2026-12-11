@@ -2,70 +2,55 @@
 
 namespace App\Services\Registration;
 
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Hash;
+use Feeder\Core\Enums\PortalCode;
+use Feeder\Core\Services\Otp\RegistrationOtpChallengeService;
 
 class RegistrationOtpService
 {
-    private const TTL_SECONDS = 300;
+    public function __construct(
+        private readonly RegistrationOtpChallengeService $challengeService,
+    ) {}
 
-    public function sendOtp(string $phone): array
+    /**
+     * @return array{expires_in: int, resend_available_in: int}
+     */
+    public function sendOtp(string $phone, ?string $isoCode = null, ?string $clientIp = null): array
     {
-        $otp = (string) random_int(100000, 999999);
-
-        Cache::put(
-            $this->cacheKey($phone),
-            [
-                'hash' => Hash::make($otp),
-                'verified' => false,
-                'expires_at' => now()->addSeconds(self::TTL_SECONDS)->toIso8601String(),
-            ],
-            now()->addSeconds(self::TTL_SECONDS),
+        return $this->challengeService->issueAndSend(
+            portal: $this->portal(),
+            normalizedPhone: $phone,
+            isoCode: $isoCode ?? 'LK',
+            clientIp: $clientIp,
         );
-
-        return [
-            'expires_in' => self::TTL_SECONDS,
-            'otp' => config('app.debug') ? $otp : null,
-        ];
     }
 
-    public function verifyOtp(string $phone, string $otp): bool
+    public function verifyOtp(string $phone, string $otp, ?string $clientIp = null): bool
     {
-        $cached = Cache::get($this->cacheKey($phone));
-
-        if (!is_array($cached) || !isset($cached['hash'])) {
-            return false;
-        }
-
-        if (!Hash::check($otp, (string) $cached['hash'])) {
-            return false;
-        }
-
-        $cached['verified'] = true;
-
-        Cache::put(
-            $this->cacheKey($phone),
-            $cached,
-            now()->addSeconds(self::TTL_SECONDS),
+        return $this->challengeService->verify(
+            portal: $this->portal(),
+            normalizedPhone: $phone,
+            otp: $otp,
+            clientIp: $clientIp,
         );
-
-        return true;
     }
 
     public function isPhoneVerified(string $phone): bool
     {
-        $cached = Cache::get($this->cacheKey($phone));
-
-        return is_array($cached) && ($cached['verified'] ?? false) === true;
+        return $this->challengeService->isVerified($this->portal(), $phone);
     }
 
     public function clear(string $phone): void
     {
-        Cache::forget($this->cacheKey($phone));
+        $this->challengeService->consumeVerified($this->portal(), $phone);
     }
 
-    private function cacheKey(string $phone): string
+    public function cooldownRemainingSeconds(string $phone): int
     {
-        return "reseller_registration_otp:{$phone}";
+        return $this->challengeService->cooldownRemainingSeconds($this->portal(), $phone);
+    }
+
+    private function portal(): string
+    {
+        return strtolower(PortalCode::RESELLER->value);
     }
 }

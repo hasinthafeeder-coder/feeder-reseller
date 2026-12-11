@@ -218,6 +218,37 @@
         }
 
         tableBody.innerHTML = orders.map(function (order) {
+            let ticketActionsHtml = '';
+
+            if (order.view_ticket_url) {
+                const activeCount = Number(order.active_ticket_count || 0);
+                const viewTitle = activeCount > 1
+                    ? ('View Active Tickets (' + activeCount + ')')
+                    : ('View Ticket' + (order.active_ticket_reference ? (' (' + order.active_ticket_reference + ')') : ''));
+
+                ticketActionsHtml +=
+                    '<a href="' + escapeHtml(order.view_ticket_url) + '" ' +
+                    'class="bg-transparent p-0 border-0 d-inline-flex align-items-center text-decoration-none order-view-ticket-btn" ' +
+                    'data-bs-toggle="tooltip" data-bs-placement="top" ' +
+                    'data-bs-title="' + escapeHtml(viewTitle) + '" ' +
+                    'title="' + escapeHtml(viewTitle) + '" ' +
+                    'aria-label="' + escapeHtml(viewTitle) + '">' +
+                    '<i class="material-symbols-outlined fs-16 fw-normal text-info">confirmation_number</i></a>';
+            }
+
+            if (order.can_create_ticket && order.create_ticket_url) {
+                const createTitle = 'Create Courier Ticket';
+
+                ticketActionsHtml +=
+                    '<a href="' + escapeHtml(order.create_ticket_url) + '" ' +
+                    'class="bg-transparent p-0 border-0 d-inline-flex align-items-center text-decoration-none order-create-ticket-btn" ' +
+                    'data-bs-toggle="tooltip" data-bs-placement="top" ' +
+                    'data-bs-title="' + escapeHtml(createTitle) + '" ' +
+                    'title="' + escapeHtml(createTitle) + '" ' +
+                    'aria-label="' + escapeHtml(createTitle) + '">' +
+                    '<i class="material-symbols-outlined fs-16 fw-normal text-danger">support_agent</i></a>';
+            }
+
             return '<tr>' +
                 '<td><div class="order-number">' + escapeHtml(order.order_number || '—') + '</div></td>' +
                 '<td><div class="customer-name">' + escapeHtml(order.customer_name || '—') + '</div></td>' +
@@ -229,14 +260,22 @@
                 '<td>' + statusBadge(order.status) + '</td>' +
                 '<td>' + escapeHtml(order.updated_at || '—') + '</td>' +
                 '<td class="text-center">' +
-                '<div class="d-flex justify-content-center" style="gap: 12px;">' +
+                '<div class="d-flex justify-content-center align-items-center" style="gap: 12px;">' +
                 '<button type="button" class="bg-transparent p-0 border-0 order-view-btn" ' +
                 'data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View Order" ' +
+                'title="View Order" aria-label="View Order" ' +
                 'data-order-number="' + escapeHtml(order.order_number || '') + '" ' +
                 'data-detail-url="' + escapeHtml(order.detail_url || '') + '">' +
                 '<i class="material-symbols-outlined fs-16 fw-normal text-primary">visibility</i></button>' +
+                ticketActionsHtml +
                 '</div></td></tr>';
         }).join('');
+
+        if (window.bootstrap && window.bootstrap.Tooltip) {
+            tableBody.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+                window.bootstrap.Tooltip.getOrCreateInstance(el);
+            });
+        }
     }
 
     function renderPagination(total, currentPage, perPage) {

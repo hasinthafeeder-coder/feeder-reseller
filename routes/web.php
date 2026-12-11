@@ -1,13 +1,19 @@
 <?php
 
 use App\Http\Controllers\CallCenter\AgentUiController;
+use App\Http\Controllers\Compliance\MonthlyOrderTargetComplianceController;
+use App\Http\Controllers\CourierTicket\OrderFollowUpController;
+use App\Http\Controllers\Dashboard\CcaDashboardController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DashboardTotalSalesController;
 use App\Http\Controllers\Finance\FinancialOverviewController;
 use App\Http\Controllers\FileProxyController;
+use App\Http\Controllers\Integration\SelloraConnectController;
 use App\Http\Controllers\Meeting\MeetingController;
 use App\Http\Controllers\Notification\NotificationController;
 use App\Http\Controllers\Notification\NotificationLiveController;
 use App\Http\Controllers\Product\ProductController;
+use App\Http\Controllers\Product\StorefrontProductLinkController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Team\TeamTreeController;
 use Illuminate\Support\Facades\Route;
@@ -16,8 +22,16 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'reseller.account.accessible'])->group(function () {
+    Route::get('/compliance/monthly-order-target', [MonthlyOrderTargetComplianceController::class, 'show'])
+        ->name('compliance.show');
+    Route::post('/compliance/monthly-order-target/receipt', [MonthlyOrderTargetComplianceController::class, 'upload'])
+        ->name('compliance.upload');
+
     Route::get('/main/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/call-center/dashboard', CcaDashboardController::class)->name('cca.dashboard');
+    Route::get('/main/dashboard/total-sales', DashboardTotalSalesController::class)
+        ->name('dashboard.total-sales');
 
     Route::prefix('notifications')
         ->name('notifications.')
@@ -160,6 +174,14 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:products.view')
         ->name('products.details');
 
+    Route::post('/products/{product}/storefront-link', [StorefrontProductLinkController::class, 'store'])
+        ->middleware('permission:products.view')
+        ->name('products.storefront-link.generate');
+
+    Route::post('/products/{product}/storefront-link/price', [StorefrontProductLinkController::class, 'updatePrice'])
+        ->middleware('permission:products.view')
+        ->name('products.storefront-link.price.update');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -168,8 +190,69 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:dashboard.view')
         ->name('finance.overview');
 
+    /*
+    |--------------------------------------------------------------------------
+    | Sellora integration (session + CSRF). Additive; does not change existing
+    | portal auth. Manage permission OR company owner may connect/revoke.
+    |--------------------------------------------------------------------------
+    */
+    Route::prefix('integrations/sellora')
+        ->name('integrations.sellora.')
+        ->group(function () {
+            Route::get('/status', [SelloraConnectController::class, 'status'])
+                ->name('status');
+
+            Route::post('/connect', [SelloraConnectController::class, 'connect'])
+                ->name('connect');
+
+            Route::post('/revoke', [SelloraConnectController::class, 'revoke'])
+                ->name('revoke');
+        });
+
     require __DIR__ . '/settlements.php';
     require __DIR__ . '/orders.php';
+
+    // Order Follow-ups & Courier Dispute Tickets
+    Route::prefix('order-follow-ups')->name('order-follow-ups.')->group(function () {
+        Route::get('/', [OrderFollowUpController::class, 'index'])
+            ->middleware('permission:courier_tickets.view')
+            ->name('index');
+
+        Route::get('/orders/{order}/report', [OrderFollowUpController::class, 'create'])
+            ->middleware('permission:courier_tickets.create')
+            ->where('order', '[A-Za-z0-9-]+')
+            ->name('create');
+
+        Route::post('/orders/{order}/report', [OrderFollowUpController::class, 'store'])
+            ->middleware('permission:courier_tickets.create')
+            ->where('order', '[A-Za-z0-9-]+')
+            ->name('store');
+
+        Route::get('/{ticket}', [OrderFollowUpController::class, 'show'])
+            ->middleware('permission:courier_tickets.view')
+            ->where('ticket', '[A-Za-z0-9-]+')
+            ->name('show');
+
+        Route::post('/{ticket}/comments', [OrderFollowUpController::class, 'storeComment'])
+            ->middleware('permission:courier_tickets.respond')
+            ->where('ticket', '[A-Za-z0-9-]+')
+            ->name('comments.store');
+
+        Route::post('/{ticket}/accept-resolution', [OrderFollowUpController::class, 'acceptResolution'])
+            ->middleware('permission:courier_tickets.respond')
+            ->where('ticket', '[A-Za-z0-9-]+')
+            ->name('accept-resolution');
+
+        Route::post('/{ticket}/reopen', [OrderFollowUpController::class, 'reopen'])
+            ->middleware('permission:courier_tickets.respond')
+            ->where('ticket', '[A-Za-z0-9-]+')
+            ->name('reopen');
+
+        Route::get('/{ticket}/attachments/{attachment}', [OrderFollowUpController::class, 'showAttachment'])
+            ->middleware('permission:courier_tickets.view')
+            ->where(['ticket' => '[A-Za-z0-9-]+', 'attachment' => '[A-Za-z0-9-]+'])
+            ->name('attachments.show');
+    });
 });
 
 require __DIR__ . '/registration.php';

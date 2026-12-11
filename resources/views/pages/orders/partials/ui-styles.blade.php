@@ -569,6 +569,37 @@
         white-space: nowrap;
     }
 
+    .orders-list-prototype .badge-source {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.15rem 0.45rem;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .orders-list-prototype .badge-source.is-manual {
+        background: #e9ecef;
+        color: #41464b;
+    }
+
+    .orders-list-prototype .badge-source.is-meta {
+        background: rgba(239, 73, 35, 0.1);
+        color: #c0391a;
+    }
+
+    .orders-list-prototype .badge-source.is-web {
+        background: #e7f5ff;
+        color: #0b7285;
+    }
+
+    .orders-list-prototype .badge-source.is-api {
+        background: #f3e8ff;
+        color: #6f42c1;
+    }
+
     .orders-list-prototype .badge-source.is-global {
         background: #e7f1ff;
         color: #0b5ed7;

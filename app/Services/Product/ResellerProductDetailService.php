@@ -9,9 +9,11 @@ use Feeder\Core\Models\User;
 use Feeder\Core\Services\ProductEligibilityService;
 use Feeder\Core\Services\ProductMarketLanguageService;
 use Feeder\Core\Services\StockService;
+use Feeder\Core\Services\Storefront\StorefrontProductLinkService;
 use Feeder\Core\Support\CurrencyDisplay;
 use Feeder\Core\Support\ResellerProductPricing;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Validation\ValidationException;
 
 class ResellerProductDetailService
 {
@@ -19,6 +21,7 @@ class ResellerProductDetailService
         private readonly StockService $stockService,
         private readonly ProductMarketLanguageService $productLanguageService,
         private readonly ProductEligibilityService $productEligibilityService,
+        private readonly StorefrontProductLinkService $storefrontProductLinkService,
     ) {}
 
     public function findAccessibleProduct(User $reseller, Product $product): Product
@@ -72,7 +75,12 @@ class ResellerProductDetailService
      *     defaultVariantKey: ?string,
      *     soldCount: int,
      *     reviewCount: int,
-     *     rating: float
+     *     rating: float,
+     *     storefrontLinkUrl: ?string,
+     *     storefrontLinkSelectedSellingPrice: float|null,
+     *     storefrontSuggestedPriceMin: float|null,
+     *     storefrontSuggestedPriceMax: float|null,
+     *     canGenerateStorefrontLink: bool
      * }
      */
     public function buildViewData(User $reseller, Product $product): array
@@ -84,6 +92,16 @@ class ResellerProductDetailService
         $variants = $this->buildVariantPayload($product, $priceLocked);
         $defaultVariant = $product->variants->first();
         $fallbackImage = asset('assets/images/product6.png');
+        $existingLink = $this->storefrontProductLinkService->findExistingLink($reseller, $product);
+        $suggestedRange = null;
+
+        if (! $priceLocked) {
+            try {
+                $suggestedRange = $this->storefrontProductLinkService->suggestedPriceRange($product);
+            } catch (ValidationException) {
+                $suggestedRange = null;
+            }
+        }
 
         $images = $product->images
             ->map(fn ($image) => $image->file_uuid
@@ -95,6 +113,15 @@ class ResellerProductDetailService
 
         if ($images === []) {
             $images = [$fallbackImage];
+        }
+
+        $storefrontLinkUrl = null;
+        if ($existingLink !== null) {
+            try {
+                $storefrontLinkUrl = $this->storefrontProductLinkService->publicUrl($existingLink);
+            } catch (ValidationException) {
+                $storefrontLinkUrl = null;
+            }
         }
 
         return [
@@ -110,6 +137,14 @@ class ResellerProductDetailService
             'soldCount' => 125,
             'reviewCount' => 24,
             'rating' => 4.8,
+            'storefrontLinkUrl' => $storefrontLinkUrl,
+            'storefrontLinkSelectedSellingPrice' => $existingLink?->selected_selling_price !== null
+                ? (float) $existingLink->selected_selling_price
+                : null,
+            'storefrontSuggestedPriceMin' => $suggestedRange['min'] ?? null,
+            'storefrontSuggestedPriceMax' => $suggestedRange['max'] ?? null,
+            'canGenerateStorefrontLink' => $this->storefrontProductLinkService
+                ->isResellerEligibleForStorefrontProduct($reseller, $product),
         ];
     }
 

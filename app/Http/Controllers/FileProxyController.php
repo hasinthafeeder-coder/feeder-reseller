@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\FileServer\FileProxyService;
 use Feeder\Core\Models\User;
 use Feeder\Core\Services\Meeting\MeetingBannerService;
+use Feeder\Core\Services\MonthlyOrderTarget\ResellerMonthlyOrderTargetReceiptService;
 use Feeder\Core\Services\Notification\NotificationInboxService;
 use Feeder\Core\Services\Order\OrderPaymentReviewService;
 use Illuminate\Http\Response;
@@ -17,6 +18,7 @@ class FileProxyController extends Controller
         private readonly OrderPaymentReviewService $paymentReviewService,
         private readonly NotificationInboxService $notificationInbox,
         private readonly MeetingBannerService $meetingBanners,
+        private readonly ResellerMonthlyOrderTargetReceiptService $monthlyTargetReceipts,
     ) {}
 
     public function thumbnail(string $uuid, string $size = 'md'): Response
@@ -51,5 +53,6 @@ class FileProxyController extends Controller
         $this->paymentReviewService->authorizeFileAccessIfPaymentProof($actor, $uuid);
         $this->notificationInbox->authorizeBannerFileAccess($actor, $uuid);
         $this->meetingBanners->authorizeBannerFileAccess($actor, $uuid);
+        $this->monthlyTargetReceipts->authorizeFileAccess($actor, $uuid);
     }
 }

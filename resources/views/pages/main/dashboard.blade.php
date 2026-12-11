@@ -110,8 +110,8 @@
                                 <div class="card bg-white p-40 rounded-10 border border-white mb-0 position-relative z-1">
                                     <div class="d-flex">
                                         <div class="flex-grow-1">
-                                            <h3 class="mb-10 lh-1 fs-14 text-body fw-medium">Pending</h3>
-                                            <h2 class="fs-26 fw-bold mb-10 lh-1">2554</h2>
+                                            <h3 class="mb-10 lh-1 fs-14 text-body fw-medium">Call Center</h3>
+                                            <h2 class="fs-26 fw-bold mb-10 lh-1">{{ number_format((int) ($ordersOverview['call_center'] ?? 0)) }}</h2>
                                         </div>
                                         <div class="flex-shrink-0 ms-3 position-relative" style="width: 64px;">
                                             <div class="w-100 position-absolute top-50 translate-middle-y">
@@ -127,8 +127,8 @@
                                 <div class="card bg-white p-40 rounded-10 border border-white mb-0 position-relative z-1">
                                     <div class="d-flex">
                                         <div class="flex-grow-1">
-                                            <h3 class="mb-10 lh-1 fs-14 text-body fw-medium">Out Orders</h3>
-                                            <h2 class="fs-26 fw-bold mb-10 lh-1">5517</h2>
+                                            <h3 class="mb-10 lh-1 fs-14 text-body fw-medium">Confirmed</h3>
+                                            <h2 class="fs-26 fw-bold mb-10 lh-1">{{ number_format((int) ($ordersOverview['confirmed'] ?? 0)) }}</h2>
                                         </div>
                                         <div class="flex-shrink-0 ms-3 position-relative" style="width: 64px;">
                                             <div class="w-100 position-absolute top-50 translate-middle-y">
@@ -145,7 +145,7 @@
                                         <div class="flex-grow-1">
                                             <h3 class="mb-10 lh-1 fs-14 text-body fw-medium">Printing
                                             </h3>
-                                            <h2 class="fs-26 fw-bold mb-10 lh-1">5466</h2>
+                                            <h2 class="fs-26 fw-bold mb-10 lh-1">{{ number_format((int) ($ordersOverview['printing'] ?? 0)) }}</h2>
                                         </div>
                                         <div class="flex-shrink-0 ms-3 position-relative" style="width: 64px;">
                                             <div class="w-100 position-absolute top-50 translate-middle-y">
@@ -161,7 +161,7 @@
                                     <div class="d-flex">
                                         <div class="flex-grow-1">
                                             <h3 class="mb-10 lh-1 fs-14 text-body fw-medium">Packaging</h3>
-                                            <h2 class="fs-26 fw-bold mb-10 lh-1">1533</h2>
+                                            <h2 class="fs-26 fw-bold mb-10 lh-1">{{ number_format((int) ($ordersOverview['packaging'] ?? 0)) }}</h2>
                                         </div>
                                         <div class="flex-shrink-0 ms-3 position-relative" style="width: 64px;">
                                             <div class="w-100 position-absolute top-50 translate-middle-y">
@@ -179,7 +179,7 @@
                                         <div class="flex-grow-1">
                                             <h3 class="mb-10 lh-1 fs-14 text-body fw-medium">Dispatch
                                             </h3>
-                                            <h2 class="fs-26 fw-bold mb-10 lh-1">212</h2>
+                                            <h2 class="fs-26 fw-bold mb-10 lh-1">{{ number_format((int) ($ordersOverview['dispatch'] ?? 0)) }}</h2>
                                         </div>
                                         <div class="flex-shrink-0 ms-3 position-relative" style="width: 64px;">
                                             <div class="w-100 position-absolute top-50 translate-middle-y">
@@ -195,7 +195,7 @@
                                     <div class="d-flex">
                                         <div class="flex-grow-1">
                                             <h3 class="mb-10 lh-1 fs-14 text-body fw-medium">Out of Stock</h3>
-                                            <h2 class="fs-26 fw-bold mb-10 lh-1">1533</h2>
+                                            <h2 class="fs-26 fw-bold mb-10 lh-1">{{ number_format((int) ($ordersOverview['out_of_stock'] ?? 0)) }}</h2>
                                         </div>
                                         <div class="flex-shrink-0 ms-3 position-relative" style="width: 64px;">
                                             <div class="w-100 position-absolute top-50 translate-middle-y">
@@ -259,7 +259,7 @@
                                     <div class="d-flex">
                                         <div class="flex-grow-1">
                                             <h3 class="mb-10 lh-1 fs-14 text-body fw-medium">Pending</h3>
-                                            <h2 class="fs-26 fw-bold mb-10 lh-1">2554</h2>
+                                            <h2 class="fs-26 fw-bold mb-10 lh-1">{{ number_format((int) ($callCenterOverview['pending'] ?? 0)) }}</h2>
                                         </div>
                                         <div class="flex-shrink-0 ms-3 position-relative" style="width: 64px;">
                                             <div class="w-100 position-absolute top-50 translate-middle-y">
@@ -276,7 +276,7 @@
                                     <div class="d-flex">
                                         <div class="flex-grow-1">
                                             <h3 class="mb-10 lh-1 fs-14 text-body fw-medium">Confirm</h3>
-                                            <h2 class="fs-26 fw-bold mb-10 lh-1">5517</h2>
+                                            <h2 class="fs-26 fw-bold mb-10 lh-1">{{ number_format((int) ($callCenterOverview['confirm'] ?? 0)) }}</h2>
                                         </div>
                                         <div class="flex-shrink-0 ms-3 position-relative" style="width: 64px;">
                                             <div class="w-100 position-absolute top-50 translate-middle-y">
@@ -293,7 +293,7 @@
                                         <div class="flex-grow-1">
                                             <h3 class="mb-10 lh-1 fs-14 text-body fw-medium">First Attempt
                                             </h3>
-                                            <h2 class="fs-26 fw-bold mb-10 lh-1">5466</h2>
+                                            <h2 class="fs-26 fw-bold mb-10 lh-1">{{ number_format((int) ($callCenterOverview['first_attempt'] ?? 0)) }}</h2>
                                         </div>
                                         <div class="flex-shrink-0 ms-3 position-relative" style="width: 64px;">
                                             <div class="w-100 position-absolute top-50 translate-middle-y">
@@ -309,7 +309,7 @@
                                     <div class="d-flex">
                                         <div class="flex-grow-1">
                                             <h3 class="mb-10 lh-1 fs-14 text-body fw-medium">Second Attempt</h3>
-                                            <h2 class="fs-26 fw-bold mb-10 lh-1">1533</h2>
+                                            <h2 class="fs-26 fw-bold mb-10 lh-1">{{ number_format((int) ($callCenterOverview['second_attempt'] ?? 0)) }}</h2>
                                         </div>
                                         <div class="flex-shrink-0 ms-3 position-relative" style="width: 64px;">
                                             <div class="w-100 position-absolute top-50 translate-middle-y">
@@ -327,7 +327,7 @@
                                         <div class="flex-grow-1">
                                             <h3 class="mb-10 lh-1 fs-14 text-body fw-medium">Cancel
                                             </h3>
-                                            <h2 class="fs-26 fw-bold mb-10 lh-1">212</h2>
+                                            <h2 class="fs-26 fw-bold mb-10 lh-1">{{ number_format((int) ($callCenterOverview['cancel'] ?? 0)) }}</h2>
                                         </div>
                                         <div class="flex-shrink-0 ms-3 position-relative" style="width: 64px;">
                                             <div class="w-100 position-absolute top-50 translate-middle-y">
@@ -343,7 +343,7 @@
                                     <div class="d-flex">
                                         <div class="flex-grow-1">
                                             <h3 class="mb-10 lh-1 fs-14 text-body fw-medium">Hold</h3>
-                                            <h2 class="fs-26 fw-bold mb-10 lh-1">1533</h2>
+                                            <h2 class="fs-26 fw-bold mb-10 lh-1">{{ number_format((int) ($callCenterOverview['hold'] ?? 0)) }}</h2>
                                         </div>
                                         <div class="flex-shrink-0 ms-3 position-relative" style="width: 64px;">
                                             <div class="w-100 position-absolute top-50 translate-middle-y">
@@ -364,38 +364,93 @@
         {{-- Start Sales Chart and Stats --}}
         <div class="row">
             <div class="col-lg-6">
-                <div class="card bg-white p-20 rounded-10 border border-white mb-4">
+                @php
+                    $totalSalesChart = $totalSalesChart ?? [
+                        'year' => (int) date('Y'),
+                        'market' => [
+                            'id' => 0,
+                            'code' => '',
+                            'name' => '',
+                            'currency_code' => 'Currency unavailable',
+                            'currency_label' => 'Currency unavailable',
+                        ],
+                        'years' => [(int) date('Y')],
+                        'months' => [],
+                        'totals' => ['orders' => 0, 'sales' => 0.0],
+                    ];
+                    $totalSalesMarkets = $totalSalesMarkets ?? [];
+                    $totalSalesShowMarketSelector = count($totalSalesMarkets) > 1;
+                @endphp
+                <div class="card bg-white p-20 rounded-10 border border-white mb-4"
+                    id="resellerTotalSalesCard"
+                    data-total-sales-url="{{ route('dashboard.total-sales') }}"
+                    data-initial-year="{{ (int) ($totalSalesChart['year'] ?? date('Y')) }}"
+                    data-initial-market-id="{{ (int) ($totalSalesChart['market']['id'] ?? 0) }}">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                        <h3>Total Sales</h3>
+                        <div>
+                            <h3 class="mb-1">Total Sales</h3>
+                            <div class="fs-13 text-secondary" id="totalSalesCurrencyLabel">
+                                {{ $totalSalesChart['market']['currency_label'] ?? 'Currency unavailable' }}
+                                @if (! empty($totalSalesChart['market']['name']))
+                                    · {{ $totalSalesChart['market']['name'] }}
+                                @endif
+                            </div>
+                        </div>
 
-                        <div class="dropdown select-dropdown without-border">
-                            <button class="dropdown-toggle bg-transparent text-secondary fs-15" data-bs-toggle="dropdown"
-                                aria-expanded="false">
-                                Year 2025
-                            </button>
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+                            @if ($totalSalesShowMarketSelector)
+                                <div class="dropdown select-dropdown without-border" id="totalSalesMarketDropdown">
+                                    <button class="dropdown-toggle bg-transparent text-secondary fs-15"
+                                        type="button"
+                                        id="totalSalesMarketToggle"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                        {{ $totalSalesChart['market']['name'] ?? 'Market' }}
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end bg-white border-0 box-shadow rounded-10"
+                                        id="totalSalesMarketMenu">
+                                        @foreach ($totalSalesMarkets as $marketOption)
+                                            <li>
+                                                <button type="button"
+                                                    class="dropdown-item text-secondary total-sales-market-option"
+                                                    data-market-id="{{ (int) $marketOption['id'] }}">
+                                                    {{ $marketOption['name'] }} ({{ $marketOption['currency_code'] }})
+                                                </button>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
 
-                            <ul class="dropdown-menu dropdown-menu-end bg-white border-0 box-shadow rounded-10"
-                                data-simplebar>
-                                <li>
-                                    <button class="dropdown-item text-secondary">
-                                        Year 2025
-                                    </button>
-                                </li>
-                                <li>
-                                    <button class="dropdown-item text-secondary">
-                                        Year 2025
-                                    </button>
-                                </li>
-                                <li>
-                                    <button class="dropdown-item text-secondary">
-                                        Year 2023
-                                    </button>
-                                </li>
-                            </ul>
+                            <div class="dropdown select-dropdown without-border" id="totalSalesYearDropdown">
+                                <button class="dropdown-toggle bg-transparent text-secondary fs-15"
+                                    type="button"
+                                    id="totalSalesYearToggle"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+                                    Year {{ (int) ($totalSalesChart['year'] ?? date('Y')) }}
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end bg-white border-0 box-shadow rounded-10"
+                                    id="totalSalesYearMenu"
+                                    data-simplebar>
+                                    @foreach (($totalSalesChart['years'] ?? [(int) date('Y')]) as $yearOption)
+                                        <li>
+                                            <button type="button"
+                                                class="dropdown-item text-secondary total-sales-year-option"
+                                                data-year="{{ (int) $yearOption }}">
+                                                Year {{ (int) $yearOption }}
+                                            </button>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
                         </div>
                     </div>
 
-                    <div id="total_sales_chart" style="margin-bottom: -16px; margin-top: -1.5px"></div>
+                    <div id="totalSalesChartStatus" class="fs-13 text-secondary mt-2" hidden></div>
+                    <div id="total_sales_chart"
+                        data-live-total-sales="1"
+                        style="margin-bottom: -16px; margin-top: -1.5px"></div>
                 </div>
             </div>
 
@@ -433,7 +488,7 @@
                         <div class="card bg-white p-20 rounded-10 border border-white mb-4">
                             <div class="d-flex">
                                 <div class="flex-grow-1">
-                                    <h3 class="mb-10">Ongoing Company Bonus</h3>
+                                    <h3 class="mb-10">Ongoing Introducer Bonus</h3>
                                     <h2 class="fs-26 fw-medium mb-0 lh-1">20,705</h2>
                                 </div>
                                 <div class="flex-shrink-0 ms-3">
@@ -462,16 +517,36 @@
         {{-- End Sales Chart and Stats --}}
 
         {{-- Monthly Target Progress --}}
+        @php
+            $introducerBonusTargetProgress = $introducerBonusTarget ?? [
+                'available' => false,
+                'status' => 'unavailable',
+                'message' => 'Monthly target progress is unavailable',
+                'eligible_count' => 0,
+                'remaining_count' => 0,
+                'target' => 0,
+                'percent' => 0,
+                'bypass_enabled' => false,
+            ];
+            $introducerBonusTargetPercent = max(0, min(100, (int) ($introducerBonusTargetProgress['percent'] ?? 0)));
+            $introducerBonusTargetMessage = (string) ($introducerBonusTargetProgress['message'] ?? 'Monthly target progress is unavailable');
+        @endphp
         <div class="row">
             <div class="col-lg-12">
-                <div class="rounded-10" style="background:  #EF4923; margin-bottom: 16px; padding: 30px 30px;">
+                <div class="rounded-10" style="background:  #EF4923; margin-bottom: 16px; padding: 30px 30px;"
+                    data-introducer-bonus-target-status="{{ $introducerBonusTargetProgress['status'] ?? 'unavailable' }}"
+                    data-introducer-bonus-target-remaining="{{ (int) ($introducerBonusTargetProgress['remaining_count'] ?? 0) }}"
+                    data-introducer-bonus-target-eligible="{{ (int) ($introducerBonusTargetProgress['eligible_count'] ?? 0) }}"
+                    data-introducer-bonus-target-percent="{{ $introducerBonusTargetPercent }}">
                     <div class="d-flex justify-content-between mb-10">
-                        <h3 class="fs-20 text-white d-block">Complete 120 more orders to archieve the monthly
-                            target</h3>
+                        <h3 class="fs-20 text-white d-block">{{ $introducerBonusTargetMessage }}</h3>
                     </div>
-                    <div class="progress rounded-0" role="progressbar" aria-label="Basic example" aria-valuenow="75"
+                    <div class="progress rounded-0" role="progressbar"
+                        aria-label="Monthly introducer bonus own-order target progress"
+                        aria-valuenow="{{ $introducerBonusTargetPercent }}"
                         aria-valuemin="0" aria-valuemax="100" style="height: 10px; background-color: #D74422">
-                        <div class="progress-bar rounded-0" style="width: 75%; height: 10px; background-color: #fff;">
+                        <div class="progress-bar rounded-0"
+                            style="width: {{ $introducerBonusTargetPercent }}%; height: 10px; background-color: #fff;">
                         </div>
                     </div>
                 </div>
@@ -775,6 +850,17 @@
         {{-- End Best seller and items --}}
 
         {{-- Start My team card --}}
+        @php
+            $myTeamSummary = $myTeam ?? [
+                'team_members' => 0,
+                'active_members' => 0,
+                'inactive_members' => 0,
+                'referral_link' => null,
+            ];
+            $myTeamReferralLink = filled($myTeamSummary['referral_link'] ?? null)
+                ? (string) $myTeamSummary['referral_link']
+                : '';
+        @endphp
         <div class="row">
             <div class="col-12">
                 <div class="card bg-white p-20 rounded-10 border border-white mb-4">
@@ -782,7 +868,7 @@
                     <div class="row g-3 mb-3">
                         <div class="col-md-4">
                             <div class="rounded-10 p-12 h-100 align-items-center ">
-                                <h4 class="mb-0 fs-35 fw-semibold">128</h4>
+                                <h4 class="mb-0 fs-35 fw-semibold">{{ number_format((int) $myTeamSummary['team_members']) }}</h4>
                                 <span class="d-block fs-15 text-body mb-1">Team Members</span>
 
                             </div>
@@ -790,7 +876,7 @@
                         <div class="col-md-4">
                             <div class="rounded-10 p-12 h-100 align-items-center ">
                                 <div class="d-flex align-items-center gap-2">
-                                    <h4 class="mb-0 fs-35 fw-semibold text-danger">96</h4>
+                                    <h4 class="mb-0 fs-35 fw-semibold text-danger">{{ number_format((int) $myTeamSummary['active_members']) }}</h4>
                                     <a href="javascript:void(0);" class="text-danger" data-bs-toggle="modal"
                                         data-bs-target="#activeMembersModal" aria-label="View active members">
                                         <i class="ri-user-follow-line gap-3 fs-28"></i>
@@ -802,7 +888,7 @@
                         <div class="col-md-4">
                             <div class="rounded-10 p-12 h-100 align-items-center">
                                 <div class="d-flex align-items-center gap-2">
-                                    <h4 class="mb-0 fs-35 fw-semibold text-secondary">32</h4>
+                                    <h4 class="mb-0 fs-35 fw-semibold text-secondary">{{ number_format((int) $myTeamSummary['inactive_members']) }}</h4>
                                     <a href="javascript:void(0);" class="text-secondary" data-bs-toggle="modal"
                                         data-bs-target="#inactiveMembersModal" aria-label="View inactive members">
                                         <i class="ri-user-unfollow-line gap-3 fs-28"></i>
@@ -818,18 +904,126 @@
                         </div>
                         <div class="col-md-10 ">
                             <div class="input-group">
-                                <input id="inviteLinkInput" type="text" class="form-control"
-                                    value="{{ url('/register?invite=FEEDER2026') }}" readonly>
-                                <button class="btn text-white" type="button" style="background-color: #EF4923;"
-                                    onclick="navigator.clipboard.writeText(document.getElementById('inviteLinkInput').value)">
-                                    Copy
-                                </button>
+                                @if ($myTeamReferralLink !== '')
+                                    <a id="inviteLinkInput"
+                                        href="{{ $myTeamReferralLink }}"
+                                        class="form-control text-truncate"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label="Open referral invite link">{{ $myTeamReferralLink }}</a>
+                                    <button id="inviteLinkCopyBtn"
+                                        class="btn text-white"
+                                        type="button"
+                                        style="background-color: #EF4923;">
+                                        Copy Link
+                                    </button>
+                                @else
+                                    <input id="inviteLinkInput"
+                                        type="text"
+                                        class="form-control"
+                                        value=""
+                                        placeholder="Referral link unavailable"
+                                        readonly
+                                        aria-label="Referral invite link unavailable">
+                                    <button id="inviteLinkCopyBtn"
+                                        class="btn text-white"
+                                        type="button"
+                                        style="background-color: #EF4923;"
+                                        disabled>
+                                        Copy Link
+                                    </button>
+                                @endif
                             </div>
+                            <p id="inviteLinkFeedback" class="fs-13 mb-0 mt-2 d-none" role="status" aria-live="polite"></p>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+        <script>
+            (function() {
+                var copyBtn = document.getElementById('inviteLinkCopyBtn');
+                var linkEl = document.getElementById('inviteLinkInput');
+                var feedback = document.getElementById('inviteLinkFeedback');
+                var feedbackTimer = null;
+
+                if (!copyBtn || !linkEl) {
+                    return;
+                }
+
+                function inviteLinkValue() {
+                    if (linkEl.tagName === 'A') {
+                        return (linkEl.getAttribute('href') || linkEl.textContent || '').trim();
+                    }
+
+                    return (linkEl.value || '').trim();
+                }
+
+                function showInviteLinkFeedback(message, isError) {
+                    if (!feedback) {
+                        return;
+                    }
+
+                    feedback.textContent = message;
+                    feedback.classList.remove('d-none', 'text-success', 'text-danger');
+                    feedback.classList.add(isError ? 'text-danger' : 'text-success');
+
+                    window.clearTimeout(feedbackTimer);
+                    feedbackTimer = window.setTimeout(function() {
+                        feedback.classList.add('d-none');
+                        feedback.textContent = '';
+                    }, 2500);
+                }
+
+                function fallbackCopy(url, onSuccess, onError) {
+                    var textarea = document.createElement('textarea');
+                    textarea.value = url;
+                    textarea.setAttribute('readonly', '');
+                    textarea.style.position = 'fixed';
+                    textarea.style.left = '-9999px';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+
+                    try {
+                        var succeeded = document.execCommand('copy');
+                        document.body.removeChild(textarea);
+                        if (succeeded) {
+                            onSuccess();
+                        } else {
+                            onError();
+                        }
+                    } catch (error) {
+                        document.body.removeChild(textarea);
+                        onError();
+                    }
+                }
+
+                copyBtn.addEventListener('click', function() {
+                    var url = inviteLinkValue();
+                    if (!url) {
+                        showInviteLinkFeedback('No referral link available to copy.', true);
+                        return;
+                    }
+
+                    function onSuccess() {
+                        showInviteLinkFeedback('Link copied to clipboard.', false);
+                    }
+
+                    function onError() {
+                        showInviteLinkFeedback('Unable to copy automatically. Select the link and press Ctrl+C.', true);
+                    }
+
+                    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                        navigator.clipboard.writeText(url).then(onSuccess).catch(function() {
+                            fallbackCopy(url, onSuccess, onError);
+                        });
+                        return;
+                    }
+
+                    fallbackCopy(url, onSuccess, onError);
+                });
+            })();
+        </script>
         {{-- End My team card --}}
 
         <div class="row">
@@ -1351,3 +1545,324 @@
 
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        (function () {
+            const card = document.getElementById('resellerTotalSalesCard');
+            const chartEl = document.getElementById('total_sales_chart');
+            if (!card || !chartEl || typeof ApexCharts === 'undefined') {
+                return;
+            }
+
+            const endpoint = card.dataset.totalSalesUrl || '';
+            const yearToggle = document.getElementById('totalSalesYearToggle');
+            const yearMenu = document.getElementById('totalSalesYearMenu');
+            const marketToggle = document.getElementById('totalSalesMarketToggle');
+            const currencyLabel = document.getElementById('totalSalesCurrencyLabel');
+            const statusEl = document.getElementById('totalSalesChartStatus');
+
+            let selectedYear = Number(card.dataset.initialYear || new Date().getFullYear());
+            let selectedMarketId = Number(card.dataset.initialMarketId || 0);
+            let requestSeq = 0;
+            let chart = null;
+
+            const initialPayload = @json($totalSalesChart);
+
+            function setStatus(message, isError) {
+                if (!statusEl) {
+                    return;
+                }
+                if (!message) {
+                    statusEl.hidden = true;
+                    statusEl.textContent = '';
+                    statusEl.classList.remove('text-danger');
+                    statusEl.classList.add('text-secondary');
+                    return;
+                }
+                statusEl.hidden = false;
+                statusEl.textContent = message;
+                statusEl.classList.toggle('text-danger', !!isError);
+                statusEl.classList.toggle('text-secondary', !isError);
+            }
+
+            function monthLabels(payload) {
+                const months = Array.isArray(payload.months) ? payload.months : [];
+                if (months.length === 12) {
+                    return months.map((row) => row.label);
+                }
+                return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            }
+
+            function ordersSeries(payload) {
+                const months = Array.isArray(payload.months) ? payload.months : [];
+                return months.length === 12
+                    ? months.map((row) => Number(row.orders || 0))
+                    : Array(12).fill(0);
+            }
+
+            function salesSeries(payload) {
+                const months = Array.isArray(payload.months) ? payload.months : [];
+                return months.length === 12
+                    ? months.map((row) => Number(row.sales || 0))
+                    : Array(12).fill(0);
+            }
+
+            function renderYearOptions(years) {
+                if (!yearMenu) {
+                    return;
+                }
+                yearMenu.innerHTML = '';
+                (Array.isArray(years) ? years : []).forEach((year) => {
+                    const li = document.createElement('li');
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'dropdown-item text-secondary total-sales-year-option';
+                    button.dataset.year = String(year);
+                    button.textContent = 'Year ' + year;
+                    li.appendChild(button);
+                    yearMenu.appendChild(li);
+                });
+            }
+
+            function updateChrome(payload) {
+                selectedYear = Number(payload.year || selectedYear);
+                selectedMarketId = Number((payload.market && payload.market.id) || selectedMarketId);
+
+                if (yearToggle) {
+                    yearToggle.textContent = 'Year ' + selectedYear;
+                }
+                if (marketToggle && payload.market && payload.market.name) {
+                    marketToggle.textContent = payload.market.name;
+                }
+                if (currencyLabel) {
+                    const marketName = payload.market && payload.market.name ? payload.market.name : '';
+                    const currency = payload.market && payload.market.currency_label
+                        ? payload.market.currency_label
+                        : 'Currency unavailable';
+                    currencyLabel.textContent = marketName ? (currency + ' · ' + marketName) : currency;
+                }
+                renderYearOptions(payload.years || [selectedYear]);
+            }
+
+            function chartOptions(payload) {
+                return {
+                    series: [
+                        {
+                            name: 'Orders',
+                            type: 'line',
+                            data: ordersSeries(payload),
+                        },
+                        {
+                            name: 'Sales',
+                            type: 'line',
+                            data: salesSeries(payload),
+                        },
+                    ],
+                    chart: {
+                        height: 282,
+                        type: 'line',
+                        animations: {
+                            speed: 500,
+                        },
+                        toolbar: {
+                            show: false,
+                        },
+                    },
+                    colors: ['#919aa3', '#EF4923'],
+                    dataLabels: {
+                        enabled: false,
+                    },
+                    stroke: {
+                        curve: 'straight',
+                        width: [2, 2],
+                    },
+                    legend: {
+                        position: 'top',
+                        fontSize: '14px',
+                        fontFamily: 'Outfit',
+                        labels: {
+                            colors: '#919aa3',
+                        },
+                        itemMargin: {
+                            horizontal: 12,
+                            vertical: 0,
+                        },
+                    },
+                    markers: {
+                        hover: {
+                            sizeOffset: 5,
+                        },
+                    },
+                    xaxis: {
+                        categories: monthLabels(payload),
+                        axisBorder: {
+                            show: false,
+                            color: '#e0e0e0',
+                        },
+                        axisTicks: {
+                            show: true,
+                            color: '#e0e0e0',
+                        },
+                        labels: {
+                            style: {
+                                colors: '#919aa3',
+                                fontSize: '14px',
+                                fontFamily: 'Outfit',
+                            },
+                        },
+                    },
+                    yaxis: [
+                        {
+                            seriesName: 'Orders',
+                            tickAmount: 3,
+                            labels: {
+                                formatter: function (value) {
+                                    return Math.round(Number(value) || 0).toLocaleString();
+                                },
+                                style: {
+                                    colors: '#919aa3',
+                                    fontSize: '14px',
+                                    fontFamily: 'Outfit',
+                                },
+                            },
+                            title: {
+                                text: 'Orders',
+                                style: {
+                                    color: '#919aa3',
+                                    fontSize: '12px',
+                                    fontFamily: 'Outfit',
+                                },
+                            },
+                        },
+                        {
+                            seriesName: 'Sales',
+                            opposite: true,
+                            tickAmount: 3,
+                            labels: {
+                                formatter: function (value) {
+                                    return Number(value || 0).toLocaleString(undefined, {
+                                        maximumFractionDigits: 2,
+                                    });
+                                },
+                                style: {
+                                    colors: '#EF4923',
+                                    fontSize: '14px',
+                                    fontFamily: 'Outfit',
+                                },
+                            },
+                            title: {
+                                text: 'Sales',
+                                style: {
+                                    color: '#EF4923',
+                                    fontSize: '12px',
+                                    fontFamily: 'Outfit',
+                                },
+                            },
+                        },
+                    ],
+                    grid: {
+                        strokeDashArray: 5,
+                        borderColor: '#e0e0e0',
+                    },
+                };
+            }
+
+            function renderChart(payload) {
+                updateChrome(payload);
+                const options = chartOptions(payload);
+                if (chart) {
+                    chart.updateOptions(options, true, true);
+                    return;
+                }
+                chart = new ApexCharts(chartEl, options);
+                chart.render();
+            }
+
+            async function loadChart(year, marketId) {
+                if (!endpoint) {
+                    setStatus('Total sales endpoint is not configured.', true);
+                    return;
+                }
+
+                const seq = ++requestSeq;
+                setStatus('Loading sales…', false);
+
+                const url = new URL(endpoint, window.location.origin);
+                url.searchParams.set('year', String(year));
+                if (marketId > 0) {
+                    url.searchParams.set('market_id', String(marketId));
+                }
+
+                try {
+                    const response = await fetch(url.toString(), {
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        credentials: 'same-origin',
+                    });
+
+                    if (seq !== requestSeq) {
+                        return;
+                    }
+
+                    if (!response.ok) {
+                        throw new Error('Unable to load total sales.');
+                    }
+
+                    const body = await response.json();
+                    if (seq !== requestSeq) {
+                        return;
+                    }
+
+                    const payload = body && body.data ? body.data : null;
+                    if (!payload) {
+                        throw new Error('Total sales response was empty.');
+                    }
+
+                    renderChart(payload);
+                    setStatus('', false);
+                } catch (error) {
+                    if (seq !== requestSeq) {
+                        return;
+                    }
+                    setStatus(error && error.message ? error.message : 'Unable to load total sales.', true);
+                }
+            }
+
+            if (yearMenu) {
+                yearMenu.addEventListener('click', function (event) {
+                    const button = event.target.closest('.total-sales-year-option');
+                    if (!button) {
+                        return;
+                    }
+                    const year = Number(button.dataset.year || 0);
+                    if (!year || year === selectedYear) {
+                        return;
+                    }
+                    selectedYear = year;
+                    if (yearToggle) {
+                        yearToggle.textContent = 'Year ' + year;
+                    }
+                    loadChart(selectedYear, selectedMarketId);
+                });
+            }
+
+            card.addEventListener('click', function (event) {
+                const button = event.target.closest('.total-sales-market-option');
+                if (!button) {
+                    return;
+                }
+                const marketId = Number(button.dataset.marketId || 0);
+                if (!marketId || marketId === selectedMarketId) {
+                    return;
+                }
+                selectedMarketId = marketId;
+                loadChart(selectedYear, selectedMarketId);
+            });
+
+            renderChart(initialPayload);
+        })();
+    </script>
+@endpush

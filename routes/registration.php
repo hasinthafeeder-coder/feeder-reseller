@@ -4,14 +4,23 @@ use App\Http\Controllers\Registration\RegistrationController;
 use App\Http\Controllers\Registration\RegistrationUploadController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('guest')->group(function () {
+Route::middleware(['guest', 'reseller.registration.invitation'])->group(function () {
     Route::get('/auth/register', [RegistrationController::class, 'create'])
         ->name('reseller.registration.create');
 
+    Route::get('/auth/register/banks', [RegistrationController::class, 'listBanks'])
+        ->name('reseller.registration.banks');
+
+    Route::get('/auth/register/banks/{bankCode}/branches', [RegistrationController::class, 'listBranches'])
+        ->where('bankCode', '[A-Za-z0-9]+')
+        ->name('reseller.registration.bank-branches');
+
     Route::post('/auth/register/send-otp', [RegistrationController::class, 'sendOtp'])
+        ->middleware('throttle:5,1')
         ->name('reseller.registration.send-otp');
 
     Route::post('/auth/register/verify-otp', [RegistrationController::class, 'verifyOtp'])
+        ->middleware('throttle:10,1')
         ->name('reseller.registration.verify-otp');
 
     Route::post('/auth/register/user', [RegistrationController::class, 'registerUser'])

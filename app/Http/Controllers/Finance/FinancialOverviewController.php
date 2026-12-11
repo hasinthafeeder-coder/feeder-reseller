@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Finance\IndexFinancialOverviewRequest;
 use App\Services\Settlement\ResellerSettlementInvoiceReadService;
 use Feeder\Core\Models\User;
+use Feeder\Core\Services\Order\CallCenterAgentEligibilityService;
 use Feeder\Core\Services\PortalFinancialOverviewMarkets;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -22,6 +23,7 @@ class FinancialOverviewController extends Controller
     public function __construct(
         private readonly ResellerSettlementInvoiceReadService $invoices,
         private readonly PortalFinancialOverviewMarkets $overviewMarkets,
+        private readonly CallCenterAgentEligibilityService $ccaEligibilityService,
     ) {}
 
     public function index(IndexFinancialOverviewRequest $request): View
@@ -52,6 +54,10 @@ class FinancialOverviewController extends Controller
 
         if (! $user instanceof User) {
             throw new AccessDeniedHttpException('Authentication required.');
+        }
+
+        if ($this->ccaEligibilityService->isEligible($user, (int) $user->company_id)) {
+            throw new AccessDeniedHttpException('Call Center Agents cannot access Financial Overview.');
         }
 
         return $user;

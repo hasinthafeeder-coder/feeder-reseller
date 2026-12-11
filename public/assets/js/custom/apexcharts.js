@@ -5,7 +5,8 @@
 
     /* Top Sales Chart JS*/
     const getTopSalesId = document.getElementById("total_sales_chart");
-    if (getTopSalesId) {
+    // Reseller dashboard wires live data via data-live-total-sales.
+    if (getTopSalesId && getTopSalesId.getAttribute("data-live-total-sales") !== "1") {
         var options = {
             series: [
                 {

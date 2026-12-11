@@ -131,6 +131,62 @@
             box-shadow: 0 0 0 .2rem rgba(220, 53, 69, 0.12);
         }
 
+        .registration-combobox {
+            position: relative;
+        }
+
+        .registration-combobox-list {
+            position: absolute;
+            z-index: 30;
+            left: 0;
+            right: 0;
+            top: calc(100% + 0.35rem);
+            margin: 0;
+            padding: 0.35rem 0;
+            list-style: none;
+            background: #fff;
+            border: 1px solid rgba(15, 23, 42, 0.12);
+            border-radius: 8px;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+            max-height: 240px;
+            overflow: auto;
+        }
+
+        .registration-combobox-list[hidden] {
+            display: none !important;
+        }
+
+        .registration-combobox-option {
+            display: block;
+            width: 100%;
+            border: 0;
+            background: transparent;
+            text-align: left;
+            padding: 0.65rem 0.9rem;
+            cursor: pointer;
+            font-size: 14px;
+            color: #0f172a;
+        }
+
+        .registration-combobox-option:hover,
+        .registration-combobox-option.is-active,
+        .registration-combobox-option:focus {
+            background: rgba(239, 73, 35, 0.08);
+            outline: none;
+            color: #EF4923;
+        }
+
+        .registration-combobox-empty {
+            padding: 0.75rem 0.9rem;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .registration-combobox.is-disabled .form-control {
+            background-color: #f3f4f6;
+            cursor: not-allowed;
+        }
+
         .step-one-alert {
             display: none;
         }
@@ -266,6 +322,10 @@
         .password-step.is-visible,
         .step-next-wrap.is-visible {
             display: block;
+        }
+
+        button.otp-step.is-visible {
+            display: inline-block;
         }
 
         .step-actions {
@@ -546,24 +606,40 @@
                                         <div class="col-lg-12">
                                             <div class="form-group mb-4">
                                                 <label class="label fs-16">Contact Number *</label>
-                                                <div class="position-relative">
-                                                    <i class="ri-phone-line input-icon"></i>
-                                                    <input id="contactNumber" name="phone" type="text"
-                                                        class="form-control text-dark h-55 form-control-icon"
-                                                        placeholder="Enter 10 digit contact number" maxlength="10"
-                                                        inputmode="numeric" autocomplete="tel">
+                                                <div class="d-flex flex-wrap gap-2 align-items-start">
+                                                    <div class="position-relative flex-grow-1">
+                                                        <i class="ri-phone-line input-icon"></i>
+                                                        <input id="contactNumber" name="phone" type="text"
+                                                            class="form-control text-dark h-55 form-control-icon"
+                                                            placeholder="Enter 10 digit contact number" maxlength="10"
+                                                            inputmode="numeric" autocomplete="tel">
+                                                    </div>
+                                                    <button type="button" id="sendOtpBtn"
+                                                        class="btn btn-primary py-3 px-4 fw-semibold text-white">Send
+                                                        OTP</button>
                                                 </div>
                                                 <div id="contactNumberError" class="field-error"></div>
+                                                <div id="otpCooldownHint" class="text-gray-light fs-14 mt-2 d-none"></div>
+                                                <div id="phoneVerifiedBadge"
+                                                    class="text-success fs-14 fw-semibold mt-2 d-none">
+                                                    <i class="ri-checkbox-circle-line me-1"></i>Phone number verified
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="col-lg-12 otp-step" id="otpStep">
                                             <div class="form-group mb-4">
                                                 <label class="label fs-16">Enter OTP *</label>
-                                                <div class="position-relative">
-                                                    <i class="ri-key-2-line input-icon"></i>
-                                                    <input id="otpCode" name="otp" type="password"
-                                                        class="form-control text-dark h-55 form-control-icon"
-                                                        placeholder="Enter OTP" maxlength="6" inputmode="numeric">
+                                                <div class="d-flex flex-wrap gap-2 align-items-start">
+                                                    <div class="position-relative flex-grow-1">
+                                                        <i class="ri-key-2-line input-icon"></i>
+                                                        <input id="otpCode" name="otp" type="password"
+                                                            class="form-control text-dark h-55 form-control-icon"
+                                                            placeholder="Enter 6-digit OTP" maxlength="6"
+                                                            inputmode="numeric" autocomplete="one-time-code">
+                                                    </div>
+                                                    <button type="button" id="submitOtpBtn"
+                                                        class="btn btn-primary py-3 px-4 fw-semibold text-white otp-step">Verify
+                                                        OTP</button>
                                                 </div>
                                                 <div id="otpCodeError" class="field-error"></div>
                                             </div>
@@ -605,11 +681,6 @@
                                         </div>
                                         <div class="col-lg-12">
                                             <div class="form-group d-flex step-actions flex-wrap">
-                                                <button type="button" id="sendOtpBtn"
-                                                    class="btn btn-primary py-3 px-5 fw-semibold text-white">Send
-                                                    OTP</button>
-                                                <button type="button" id="submitOtpBtn"
-                                                    class="btn btn-primary py-3 px-5 fw-semibold text-white otp-step">Submit</button>
                                                 <button type="button" id="activateStep2Btn"
                                                     class="btn btn-primary py-3 px-5 fw-semibold text-white step-next-wrap"
                                                     data-bs-toggle="tab" data-bs-target="#step2-tab-pane" disabled>
@@ -888,24 +959,47 @@
                                         </div>
                                         <div class="col-lg-6">
                                             <div class="form-group mb-4">
-                                                <label class="label fs-16">Bank Name *</label>
-                                                <div class="position-relative">
-                                                    <i class="ri-bank-line input-icon"></i>
-                                                    <input id="bankName" type="text"
-                                                        class="form-control text-dark h-55 form-control-icon"
-                                                        placeholder="Enter bank name">
+                                                <label class="label fs-16" for="bankComboboxInput">Bank *</label>
+                                                <div class="registration-combobox" id="bankCombobox">
+                                                    <div class="position-relative">
+                                                        <i class="ri-bank-line input-icon"></i>
+                                                        <input id="bankComboboxInput" type="text"
+                                                            class="form-control text-dark h-55 form-control-icon"
+                                                            placeholder="Search or select bank"
+                                                            autocomplete="off"
+                                                            role="combobox"
+                                                            aria-expanded="false"
+                                                            aria-autocomplete="list"
+                                                            aria-controls="bankComboboxList"
+                                                            aria-haspopup="listbox">
+                                                    </div>
+                                                    <ul id="bankComboboxList" class="registration-combobox-list" role="listbox" hidden></ul>
                                                 </div>
+                                                <input type="hidden" id="bankName" value="">
+                                                <div id="bankSelectError" class="field-error"></div>
                                             </div>
                                         </div>
                                         <div class="col-lg-6">
                                             <div class="form-group mb-4">
-                                                <label class="label fs-16">Branch Name *</label>
-                                                <div class="position-relative">
-                                                    <i class="ri-store-2-line input-icon"></i>
-                                                    <input id="branchName" type="text"
-                                                        class="form-control text-dark h-55 form-control-icon"
-                                                        placeholder="Enter branch name">
+                                                <label class="label fs-16" for="branchComboboxInput">Branch *</label>
+                                                <div class="registration-combobox is-disabled" id="branchCombobox">
+                                                    <div class="position-relative">
+                                                        <i class="ri-store-2-line input-icon"></i>
+                                                        <input id="branchComboboxInput" type="text"
+                                                            class="form-control text-dark h-55 form-control-icon"
+                                                            placeholder="Select or search branch"
+                                                            autocomplete="off"
+                                                            role="combobox"
+                                                            aria-expanded="false"
+                                                            aria-autocomplete="list"
+                                                            aria-controls="branchComboboxList"
+                                                            aria-haspopup="listbox"
+                                                            disabled>
+                                                    </div>
+                                                    <ul id="branchComboboxList" class="registration-combobox-list" role="listbox" hidden></ul>
                                                 </div>
+                                                <input type="hidden" id="branchName" value="">
+                                                <div id="branchSelectError" class="field-error"></div>
                                             </div>
                                         </div>
                                         <div class="col-lg-6">
@@ -921,23 +1015,25 @@
                                         </div>
                                         <div class="col-lg-6">
                                             <div class="form-group mb-4">
-                                                <label class="label fs-16">Bank Code (Optional)</label>
+                                                <label class="label fs-16" for="bankCode">Bank Code</label>
                                                 <div class="position-relative">
                                                     <i class="ri-barcode-box-line input-icon"></i>
                                                     <input id="bankCode" type="text"
                                                         class="form-control text-dark h-55 form-control-icon"
-                                                        placeholder="Enter bank code">
+                                                        placeholder="Selected automatically"
+                                                        readonly tabindex="-1">
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="col-lg-6">
                                             <div class="form-group mb-4">
-                                                <label class="label fs-16">Branch Code (Optional)</label>
+                                                <label class="label fs-16" for="branchCode">Branch Code</label>
                                                 <div class="position-relative">
                                                     <i class="ri-code-s-slash-line input-icon"></i>
                                                     <input id="branchCode" type="text"
                                                         class="form-control text-dark h-55 form-control-icon"
-                                                        placeholder="Enter branch code">
+                                                        placeholder="Selected automatically"
+                                                        readonly tabindex="-1">
                                                 </div>
                                             </div>
                                         </div>
@@ -1021,6 +1117,8 @@
             const completeRegistrationBtn = document.getElementById('completeRegistrationBtn');
             const stepOneAlert = document.getElementById('stepOneAlert');
             const otpStep = document.getElementById('otpStep');
+            const otpCooldownHint = document.getElementById('otpCooldownHint');
+            const phoneVerifiedBadge = document.getElementById('phoneVerifiedBadge');
             const passwordStep = document.getElementById('passwordStep');
             const verifyPasswordStep = document.getElementById('verifyPasswordStep');
             const contactNumber = document.getElementById('contactNumber');
@@ -1047,20 +1145,41 @@
             const accountName = document.getElementById('accountName');
             const bankName = document.getElementById('bankName');
             const branchName = document.getElementById('branchName');
+            const bankComboboxRoot = document.getElementById('bankCombobox');
+            const branchComboboxRoot = document.getElementById('branchCombobox');
+            const bankComboboxInput = document.getElementById('bankComboboxInput');
+            const branchComboboxInput = document.getElementById('branchComboboxInput');
+            const bankComboboxList = document.getElementById('bankComboboxList');
+            const branchComboboxList = document.getElementById('branchComboboxList');
+            const bankSelectError = document.getElementById('bankSelectError');
+            const branchSelectError = document.getElementById('branchSelectError');
             const bankCode = document.getElementById('bankCode');
             const branchCode = document.getElementById('branchCode');
             const accountNumber = document.getElementById('accountNumber');
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-            const referralCode = new URLSearchParams(window.location.search).get('ref') || '';
+            const referralCode = @json($referralCode ?? '') || new URLSearchParams(window.location.search).get('ref') || '';
             const stepTwoTab = document.getElementById('step2-tab');
+            const bankBranchesUrlTemplate = @json(url('/auth/register/banks/__BANK__/branches'));
+            const sriLankaBankOptions = (@json($sriLankaBanks ?? [])).map((bank) => ({
+                code: String(bank.bank_code),
+                name: String(bank.bank_name),
+            }));
 
             let otpVerified = false;
+            let otpRequestInFlight = false;
+            let otpVerifyInFlight = false;
+            let otpCooldownSeconds = 0;
+            let otpCooldownTimer = null;
             let userRegistered = false;
             let stepOneRequiresPassword = false;
             let profilePhotoUuid = null;
             let companyLogoUuid = null;
             let businessRegPdfUuid = null;
             let registeringUserUuid = localStorage.getItem('feeder_reseller_user_uuid') || null;
+            let branchLoadToken = 0;
+            let branchOptions = [];
+            let bankCombobox = null;
+            let branchCombobox = null;
 
             function syncThemeIcon() {
                 if (!themeToggleButton || !authThemeIcon) {
@@ -1156,6 +1275,11 @@
             }
 
             async function postRegistration(url, data) {
+                const payloadData = Object.assign({}, data, {
+                    ref: referralCode,
+                    referral_code: referralCode,
+                });
+
                 const response = await fetch(url, {
                     method: 'POST',
                     headers: {
@@ -1163,7 +1287,7 @@
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': csrfToken,
                     },
-                    body: JSON.stringify(data),
+                    body: JSON.stringify(payloadData),
                 });
 
                 const payload = await response.json().catch(() => ({}));
@@ -1176,6 +1300,11 @@
             }
 
             async function postRegistrationForm(url, formData) {
+                if (referralCode) {
+                    formData.set('ref', referralCode);
+                    formData.set('referral_code', referralCode);
+                }
+
                 const response = await fetch(url, {
                     method: 'POST',
                     headers: {
@@ -1195,7 +1324,10 @@
             }
 
             async function getRegistrationDraft(uuid) {
-                const response = await fetch(`{{ url('/auth/register/draft') }}/${uuid}`, {
+                const draftQuery = referralCode
+                    ? ('?ref=' + encodeURIComponent(referralCode))
+                    : '';
+                const response = await fetch(`{{ url('/auth/register/draft') }}/${uuid}${draftQuery}`, {
                     method: 'GET',
                     headers: {
                         'Accept': 'application/json',
@@ -1210,6 +1342,364 @@
                 }
 
                 return payload.draft;
+            }
+
+            function showComboboxError(errorNode, inputEl, message) {
+                if (inputEl) {
+                    inputEl.classList.add('is-invalid');
+                }
+
+                if (errorNode) {
+                    errorNode.textContent = message || '';
+                    errorNode.classList.toggle('is-visible', Boolean(message));
+                }
+            }
+
+            function clearComboboxError(errorNode, inputEl) {
+                if (inputEl) {
+                    inputEl.classList.remove('is-invalid');
+                }
+
+                if (errorNode) {
+                    errorNode.textContent = '';
+                    errorNode.classList.remove('is-visible');
+                }
+            }
+
+            function createSearchableCombobox({
+                root,
+                input,
+                list,
+                getItems,
+                onSelect,
+                onInvalidate,
+                emptyMessage = 'No matches found',
+            }) {
+                let activeIndex = -1;
+                let openItems = [];
+                let selected = null;
+
+                function setOpen(open) {
+                    if (open) {
+                        list.hidden = false;
+                        input.setAttribute('aria-expanded', 'true');
+                    } else {
+                        list.hidden = true;
+                        input.setAttribute('aria-expanded', 'false');
+                        activeIndex = -1;
+                    }
+                }
+
+                function highlight(index) {
+                    activeIndex = index;
+                    Array.from(list.querySelectorAll('.registration-combobox-option')).forEach((el, i) => {
+                        el.classList.toggle('is-active', i === activeIndex);
+                    });
+                }
+
+                function render(items) {
+                    openItems = items;
+                    list.innerHTML = '';
+
+                    if (!items.length) {
+                        const empty = document.createElement('li');
+                        empty.className = 'registration-combobox-empty';
+                        empty.textContent = emptyMessage;
+                        list.appendChild(empty);
+                        setOpen(true);
+                        return;
+                    }
+
+                    items.forEach((item) => {
+                        const li = document.createElement('li');
+                        li.setAttribute('role', 'presentation');
+                        const button = document.createElement('button');
+                        button.type = 'button';
+                        button.className = 'registration-combobox-option';
+                        button.setAttribute('role', 'option');
+                        button.textContent = item.name;
+                        button.addEventListener('mousedown', (event) => {
+                            event.preventDefault();
+                            choose(item);
+                        });
+                        li.appendChild(button);
+                        list.appendChild(li);
+                    });
+
+                    setOpen(true);
+                    highlight(-1);
+                }
+
+                function filterAndShow() {
+                    if (input.disabled) {
+                        return;
+                    }
+
+                    const query = input.value.trim().toLowerCase();
+                    const items = getItems().filter((item) => !query || item.name.toLowerCase().includes(query));
+                    render(items);
+                }
+
+                function choose(item) {
+                    selected = {
+                        code: String(item.code),
+                        name: String(item.name),
+                    };
+                    input.value = selected.name;
+                    setOpen(false);
+                    onSelect(selected);
+                }
+
+                function invalidateSelection() {
+                    if (selected && input.value.trim() === selected.name) {
+                        return;
+                    }
+
+                    const hadSelection = selected !== null;
+                    selected = null;
+
+                    if (hadSelection || input.value.trim() !== '') {
+                        onInvalidate();
+                    }
+                }
+
+                input.addEventListener('input', () => {
+                    invalidateSelection();
+                    filterAndShow();
+                });
+
+                input.addEventListener('focus', () => {
+                    if (!input.disabled) {
+                        filterAndShow();
+                    }
+                });
+
+                input.addEventListener('keydown', (event) => {
+                    if (input.disabled) {
+                        return;
+                    }
+
+                    const options = list.querySelectorAll('.registration-combobox-option');
+
+                    if (event.key === 'ArrowDown') {
+                        event.preventDefault();
+                        if (list.hidden) {
+                            filterAndShow();
+                        }
+                        highlight(Math.min(activeIndex + 1, options.length - 1));
+                    } else if (event.key === 'ArrowUp') {
+                        event.preventDefault();
+                        highlight(Math.max(activeIndex - 1, 0));
+                    } else if (event.key === 'Enter') {
+                        if (!list.hidden && activeIndex >= 0 && openItems[activeIndex]) {
+                            event.preventDefault();
+                            choose(openItems[activeIndex]);
+                        }
+                    } else if (event.key === 'Escape') {
+                        setOpen(false);
+                    }
+                });
+
+                document.addEventListener('click', (event) => {
+                    if (!root.contains(event.target)) {
+                        setOpen(false);
+                    }
+                });
+
+                return {
+                    setDisabled(disabled) {
+                        input.disabled = disabled;
+                        root.classList.toggle('is-disabled', disabled);
+                        if (disabled) {
+                            setOpen(false);
+                        }
+                    },
+                    clear() {
+                        selected = null;
+                        input.value = '';
+                        setOpen(false);
+                    },
+                    setSelected(item) {
+                        if (!item) {
+                            this.clear();
+                            return;
+                        }
+
+                        selected = {
+                            code: String(item.code),
+                            name: String(item.name),
+                        };
+                        input.value = selected.name;
+                        setOpen(false);
+                    },
+                    getSelected() {
+                        return selected;
+                    },
+                    setPlaceholder(text) {
+                        input.placeholder = text;
+                    },
+                };
+            }
+
+            function clearBranchSelection(placeholderText = 'Select or search branch') {
+                branchOptions = [];
+
+                if (branchCombobox) {
+                    branchCombobox.clear();
+                    branchCombobox.setDisabled(true);
+                    branchCombobox.setPlaceholder(placeholderText);
+                }
+
+                if (branchName) {
+                    branchName.value = '';
+                }
+
+                if (branchCode) {
+                    branchCode.value = '';
+                }
+
+                clearComboboxError(branchSelectError, branchComboboxInput);
+            }
+
+            async function loadBranchesForBank(selectedBankCode, preferredBranchCode = null) {
+                clearBranchSelection('Loading branches...');
+
+                if (!selectedBankCode || !branchCombobox) {
+                    clearBranchSelection('Select or search branch');
+                    return;
+                }
+
+                const requestToken = ++branchLoadToken;
+                let url = bankBranchesUrlTemplate.replace('__BANK__', encodeURIComponent(selectedBankCode));
+                if (referralCode) {
+                    url += (url.includes('?') ? '&' : '?') + 'ref=' + encodeURIComponent(referralCode);
+                }
+
+                try {
+                    const response = await fetch(url, {
+                        method: 'GET',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
+                    });
+                    const payload = await response.json().catch(() => ({}));
+
+                    if (requestToken !== branchLoadToken) {
+                        return;
+                    }
+
+                    if (!response.ok) {
+                        throw buildRequestError(payload);
+                    }
+
+                    branchOptions = (payload.branches || []).map((branch) => ({
+                        code: String(branch.branch_code),
+                        name: String(branch.branch_name),
+                    }));
+
+                    branchCombobox.setDisabled(false);
+                    branchCombobox.setPlaceholder(
+                        branchOptions.length ? 'Select or search branch' : 'No branches available'
+                    );
+
+                    if (preferredBranchCode) {
+                        const preferred = branchOptions.find((branch) => branch.code === String(preferredBranchCode));
+                        if (preferred) {
+                            branchCombobox.setSelected(preferred);
+                            applyBranchSelection(preferred);
+                        }
+                    }
+                } catch (error) {
+                    if (requestToken !== branchLoadToken) {
+                        return;
+                    }
+
+                    clearBranchSelection('Unable to load branches');
+                    showComboboxError(
+                        branchSelectError,
+                        branchComboboxInput,
+                        error.message || 'Unable to load branches.'
+                    );
+                }
+            }
+
+            function applyBankSelection(selected) {
+                if (bankCode) {
+                    bankCode.value = selected.code;
+                }
+
+                if (bankName) {
+                    bankName.value = selected.name;
+                }
+
+                clearComboboxError(bankSelectError, bankComboboxInput);
+                clearBranchSelection('Loading branches...');
+                loadBranchesForBank(selected.code);
+            }
+
+            function invalidateBankSelection() {
+                if (bankCode) {
+                    bankCode.value = '';
+                }
+
+                if (bankName) {
+                    bankName.value = '';
+                }
+
+                clearBranchSelection('Select or search branch');
+            }
+
+            function applyBranchSelection(selected) {
+                if (branchCode) {
+                    branchCode.value = selected.code;
+                }
+
+                if (branchName) {
+                    branchName.value = selected.name;
+                }
+
+                clearComboboxError(branchSelectError, branchComboboxInput);
+            }
+
+            function invalidateBranchSelection() {
+                if (branchCode) {
+                    branchCode.value = '';
+                }
+
+                if (branchName) {
+                    branchName.value = '';
+                }
+            }
+
+            async function restoreBankDraft(bank) {
+                if (!bank || !bankCombobox) {
+                    return;
+                }
+
+                const draftBankCode = bank.bank_code ? String(bank.bank_code) : '';
+                const draftBranchCode = bank.branch_code ? String(bank.branch_code) : '';
+
+                if (!draftBankCode) {
+                    return;
+                }
+
+                const matchedBank = sriLankaBankOptions.find((item) => item.code === draftBankCode) || {
+                    code: draftBankCode,
+                    name: bank.bank_name || draftBankCode,
+                };
+
+                bankCombobox.setSelected(matchedBank);
+
+                if (bankCode) {
+                    bankCode.value = matchedBank.code;
+                }
+
+                if (bankName) {
+                    bankName.value = matchedBank.name;
+                }
+
+                await loadBranchesForBank(matchedBank.code, draftBranchCode || null);
             }
 
             function setFieldError(field, message) {
@@ -1257,7 +1747,61 @@
             function showOtpSection() {
                 otpStep.classList.add('is-visible');
                 submitOtpBtn.classList.add('is-visible');
-                sendOtpBtn.textContent = 'Resend OTP';
+                sendOtpBtn.textContent = otpCooldownSeconds > 0 ? ('Resend in ' + otpCooldownSeconds + 's') : 'Resend OTP';
+            }
+
+            function showVerifiedBadge(visible) {
+                if (!phoneVerifiedBadge) {
+                    return;
+                }
+
+                phoneVerifiedBadge.classList.toggle('d-none', !visible);
+            }
+
+            function updateCooldownHint() {
+                if (!otpCooldownHint) {
+                    return;
+                }
+
+                if (otpCooldownSeconds > 0) {
+                    otpCooldownHint.textContent = 'You can resend OTP in ' + otpCooldownSeconds + ' seconds.';
+                    otpCooldownHint.classList.remove('d-none');
+                    sendOtpBtn.textContent = 'Resend in ' + otpCooldownSeconds + 's';
+                } else {
+                    otpCooldownHint.classList.add('d-none');
+                    otpCooldownHint.textContent = '';
+                    if (otpStep.classList.contains('is-visible') && !otpVerified) {
+                        sendOtpBtn.textContent = 'Resend OTP';
+                    } else if (!otpVerified) {
+                        sendOtpBtn.textContent = 'Send OTP';
+                    }
+                }
+            }
+
+            function startOtpCooldown(seconds) {
+                otpCooldownSeconds = Math.max(0, Number(seconds) || 0);
+                if (otpCooldownTimer) {
+                    clearInterval(otpCooldownTimer);
+                    otpCooldownTimer = null;
+                }
+
+                updateCooldownHint();
+                updateStepOneControls();
+
+                if (otpCooldownSeconds <= 0) {
+                    return;
+                }
+
+                otpCooldownTimer = setInterval(function() {
+                    otpCooldownSeconds = Math.max(0, otpCooldownSeconds - 1);
+                    updateCooldownHint();
+                    updateStepOneControls();
+
+                    if (otpCooldownSeconds <= 0 && otpCooldownTimer) {
+                        clearInterval(otpCooldownTimer);
+                        otpCooldownTimer = null;
+                    }
+                }, 1000);
             }
 
             function showPasswordSection() {
@@ -1316,8 +1860,8 @@
                     return false;
                 }
 
-                if (!/^\d{4,6}$/.test(otpCode.value)) {
-                    setFieldError(otpCode, 'Enter a valid OTP.');
+                if (!/^\d{6}$/.test(otpCode.value)) {
+                    setFieldError(otpCode, 'Enter the 6-digit OTP.');
                     return false;
                 }
 
@@ -1392,15 +1936,16 @@
             function updateStepOneControls() {
                 const phoneValid = /^\d{10}$/.test(contactNumber.value);
                 const otpVisible = otpStep.classList.contains('is-visible');
-                const otpValid = /^\d{4,6}$/.test(otpCode.value);
+                const otpValid = /^\d{6}$/.test(otpCode.value);
                 const passwordValid = !stepOneRequiresPassword || (
                     passwordInput.value.length >= 8 &&
                     verifyPasswordInput.value.length > 0 &&
                     passwordInput.value === verifyPasswordInput.value
                 );
 
-                sendOtpBtn.disabled = !phoneValid || contactNumber.disabled;
-                submitOtpBtn.disabled = !otpVisible || !otpValid || otpCode.disabled;
+                sendOtpBtn.disabled = !phoneValid || contactNumber.disabled || otpCooldownSeconds > 0
+                    || otpRequestInFlight || otpVerified;
+                submitOtpBtn.disabled = !otpVisible || !otpValid || otpCode.disabled || otpVerifyInFlight || otpVerified;
                 activateStep2Btn.disabled = !(otpVerified && userRegistered) && !(otpVerified && stepOneRequiresPassword && passwordValid);
             }
 
@@ -1421,6 +1966,7 @@
                 otpCode.disabled = true;
                 otpVerified = true;
                 stepOneRequiresPassword = requiresPassword;
+                showVerifiedBadge(true);
 
                 if (personalPhone) {
                     personalPhone.value = phone;
@@ -1451,11 +1997,12 @@
                 otpCode.disabled = false;
                 contactNumber.disabled = false;
                 sendOtpBtn.classList.remove('d-none');
+                submitOtpBtn.classList.remove('d-none');
                 submitOtpBtn.classList.remove('is-visible');
-                showOtpSection();
                 otpStep.classList.remove('is-visible');
                 hidePasswordSection();
                 activateStep2Btn.classList.remove('is-visible');
+                showVerifiedBadge(false);
                 sendOtpBtn.textContent = 'Send OTP';
                 updateStepOneControls();
             }
@@ -1666,17 +2213,8 @@
                 }
 
                 accountName.value = bank.account_name || '';
-                bankName.value = bank.bank_name || '';
-                branchName.value = bank.branch_name || '';
                 accountNumber.value = bank.account_number || '';
-
-                if (bankCode) {
-                    bankCode.value = bank.bank_code || '';
-                }
-
-                if (branchCode) {
-                    branchCode.value = bank.branch_code || '';
-                }
+                restoreBankDraft(bank);
             }
 
             function validateCompanyNameField() {
@@ -1908,6 +2446,7 @@
                 submitOtpBtn.classList.remove('d-none');
                 hidePasswordSection();
                 activateStep2Btn.classList.remove('is-visible');
+                showVerifiedBadge(false);
                 updateStepOneControls();
             });
 
@@ -1933,16 +2472,22 @@
                 hideStepOneAlert();
                 clearStepOneValidation();
 
+                if (otpRequestInFlight || otpCooldownSeconds > 0 || otpVerified) {
+                    return;
+                }
+
                 if (!validatePhoneField()) {
                     contactNumber.focus();
                     updateStepOneControls();
                     return;
                 }
 
+                otpRequestInFlight = true;
                 sendOtpBtn.disabled = true;
                 otpVerified = false;
                 userRegistered = false;
                 stepOneRequiresPassword = false;
+                showVerifiedBadge(false);
 
                 try {
                     const response = await postRegistration('{{ route('reseller.registration.send-otp') }}', {
@@ -1950,14 +2495,12 @@
                     });
 
                     showOtpSection();
-
-                    if (response.otp) {
-                        alert('Development OTP: ' + response.otp);
-                    }
+                    startOtpCooldown(response.resend_available_in || 60);
                 } catch (error) {
                     applyStepOneServerErrors(error.payload);
                     alert(error.message);
                 } finally {
+                    otpRequestInFlight = false;
                     updateStepOneControls();
                 }
             });
@@ -1965,6 +2508,10 @@
             submitOtpBtn.addEventListener('click', async function() {
                 hideStepOneAlert();
                 clearFieldError(otpCode);
+
+                if (otpVerifyInFlight || otpVerified) {
+                    return;
+                }
 
                 const phoneValid = validatePhoneField();
                 const otpValid = validateOtpField();
@@ -1980,6 +2527,7 @@
                     return;
                 }
 
+                otpVerifyInFlight = true;
                 submitOtpBtn.disabled = true;
 
                 try {
@@ -2019,9 +2567,11 @@
                     }
                 } catch (error) {
                     otpVerified = false;
+                    showVerifiedBadge(false);
                     applyStepOneServerErrors(error.payload);
                     alert(error.message);
                 } finally {
+                    otpVerifyInFlight = false;
                     updateStepOneControls();
                 }
             });
@@ -2272,6 +2822,27 @@
                 syncContainerHeight();
             }
 
+            bankCombobox = createSearchableCombobox({
+                root: bankComboboxRoot,
+                input: bankComboboxInput,
+                list: bankComboboxList,
+                getItems: () => sriLankaBankOptions,
+                onSelect: applyBankSelection,
+                onInvalidate: invalidateBankSelection,
+                emptyMessage: 'No matching banks',
+            });
+
+            branchCombobox = createSearchableCombobox({
+                root: branchComboboxRoot,
+                input: branchComboboxInput,
+                list: branchComboboxList,
+                getItems: () => branchOptions,
+                onSelect: applyBranchSelection,
+                onInvalidate: invalidateBranchSelection,
+                emptyMessage: 'No matching branches',
+            });
+            branchCombobox.setDisabled(true);
+
             if (completeRegistrationBtn) {
                 completeRegistrationBtn.addEventListener('click', async function() {
                     if (!registeringUserUuid) {
@@ -2279,7 +2850,16 @@
                         return;
                     }
 
-                    if (!accountName.value.trim() || !bankName.value.trim() || !branchName.value.trim() || !accountNumber.value.trim()) {
+                    const selectedBank = bankCombobox ? bankCombobox.getSelected() : null;
+                    const selectedBranch = branchCombobox ? branchCombobox.getSelected() : null;
+
+                    if (!accountName.value.trim() || !accountNumber.value.trim() || !selectedBank || !selectedBranch) {
+                        if (!selectedBank) {
+                            showComboboxError(bankSelectError, bankComboboxInput, 'Bank selection is required.');
+                        }
+                        if (!selectedBranch) {
+                            showComboboxError(branchSelectError, branchComboboxInput, 'Branch selection is required.');
+                        }
                         alert('Please fill out required finance details.');
                         return;
                     }
@@ -2289,10 +2869,10 @@
                         await postRegistration('{{ route('reseller.registration.bank') }}', {
                             user_uuid: registeringUserUuid,
                             account_name: accountName.value.trim(),
-                            bank_name: bankName.value.trim(),
-                            branch_name: branchName.value.trim(),
-                            bank_code: bankCode ? bankCode.value.trim() : null,
-                            branch_code: branchCode ? branchCode.value.trim() : null,
+                            bank_name: selectedBank.name,
+                            branch_name: selectedBranch.name,
+                            bank_code: selectedBank.code,
+                            branch_code: selectedBranch.code,
                             account_number: accountNumber.value.trim(),
                         });
 

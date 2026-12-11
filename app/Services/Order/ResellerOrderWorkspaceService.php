@@ -2,15 +2,19 @@
 
 namespace App\Services\Order;
 
+use Feeder\Core\Enums\CourierTicketIssueType;
 use Feeder\Core\Enums\OrderStatus;
+use Feeder\Core\Models\CourierTicket;
 use Feeder\Core\Models\Order;
 use Feeder\Core\Models\OrderItem;
 use Feeder\Core\Models\ResellerSettlementInvoice;
 use Feeder\Core\Models\ResellerSettlementInvoiceLine;
 use Feeder\Core\Models\User;
+use Feeder\Core\Services\CourierTicket\CourierTicketEligibilityService;
 use Feeder\Core\Services\Order\CompletedOrderArchiveWindow;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Live rows for the reseller Ongoing, Completed, and Archived workspaces.
@@ -43,6 +47,10 @@ class ResellerOrderWorkspaceService
     public const SETTLEMENT_PENDING = 'Settlement Pending';
 
     public const SETTLEMENT_SETTLED = 'Settled';
+
+    public function __construct(
+        private readonly CourierTicketEligibilityService $ticketEligibility,
+    ) {}
 
     /**
      * @return list<OrderStatus>
@@ -85,7 +93,7 @@ class ResellerOrderWorkspaceService
         return [
             'workspace' => $workspace,
             'orders' => $orders
-                ->map(fn (Order $order) => $this->serialize($order, $workspace))
+                ->map(fn (Order $order) => $this->serialize($order, $workspace, $actor))
                 ->values()
                 ->all(),
             'summary' => $this->summary($orders, $workspace),
@@ -118,12 +126,18 @@ class ResellerOrderWorkspaceService
             ->where('reseller_company_id', $companyId);
 
         if ($workspace === self::WORKSPACE_ONGOING) {
+            $relations = [
+                'items',
+                'shipment.courier',
+                'draftCourier',
+            ];
+
+            if (Schema::hasTable('courier_tickets')) {
+                $relations[] = 'courierTickets';
+            }
+
             $query->whereIn('status', $this->statusValues(self::ongoingStatuses()))
-                ->with([
-                    'items',
-                    'shipment.courier',
-                    'draftCourier',
-                ])
+                ->with($relations)
                 ->orderByDesc('updated_at')
                 ->orderByDesc('id');
         } else {
@@ -240,7 +254,7 @@ class ResellerOrderWorkspaceService
     /**
      * @return array<string, mixed>
      */
-    private function serialize(Order $order, string $workspace): array
+    private function serialize(Order $order, string $workspace, User $actor): array
     {
         $items = $order->items;
         $courier = $order->shipment?->courier ?? $order->draftCourier;
@@ -277,6 +291,13 @@ class ResellerOrderWorkspaceService
                 : (string) $order->status;
             $row['updated_at'] = $updated?->timezone(config('app.timezone'))->format('d M Y, H:i');
             $row['updated_date'] = $updated?->timezone(config('app.timezone'))->toDateString();
+
+            $ticketActions = $this->ongoingTicketActions($actor, $order);
+            $row['can_create_ticket'] = $ticketActions['can_create_ticket'];
+            $row['create_ticket_url'] = $ticketActions['create_ticket_url'];
+            $row['active_ticket_count'] = $ticketActions['active_ticket_count'];
+            $row['active_ticket_reference'] = $ticketActions['active_ticket_reference'];
+            $row['view_ticket_url'] = $ticketActions['view_ticket_url'];
 
             return $row;
         }
@@ -341,6 +362,57 @@ class ResellerOrderWorkspaceService
         }
 
         return $name.' / '.$variant;
+    }
+
+    /**
+     * @return array{
+     *     can_create_ticket: bool,
+     *     create_ticket_url: ?string,
+     *     active_ticket_count: int,
+     *     active_ticket_reference: ?string,
+     *     view_ticket_url: ?string
+     * }
+     */
+    private function ongoingTicketActions(User $actor, Order $order): array
+    {
+        $activeTickets = $order->relationLoaded('courierTickets')
+            ? $order->courierTickets
+                ->filter(fn (CourierTicket $ticket): bool => $ticket->isActive())
+                ->sortByDesc('id')
+                ->values()
+            : collect();
+
+        $activeCount = $activeTickets->count();
+        $activeIssueTypeCount = $activeTickets
+            ->map(fn (CourierTicket $ticket): string => $ticket->issue_type->value)
+            ->unique()
+            ->count();
+
+        $allIssueTypesHaveActiveTicket = $activeIssueTypeCount >= count(CourierTicketIssueType::cases());
+        $canCreate = $this->ticketEligibility->canResellerReportIssue($actor, $order)
+            && ! $allIssueTypesHaveActiveTicket;
+
+        $viewTicketUrl = null;
+        $activeReference = null;
+
+        if ($activeCount > 0 && $actor->hasPermission('courier_tickets.view')) {
+            /** @var CourierTicket $latestActive */
+            $latestActive = $activeTickets->first();
+            $activeReference = (string) $latestActive->reference;
+            $viewTicketUrl = $activeCount === 1
+                ? route('order-follow-ups.show', ['ticket' => $latestActive->uuid])
+                : route('order-follow-ups.index', ['search' => $order->order_number]);
+        }
+
+        return [
+            'can_create_ticket' => $canCreate,
+            'create_ticket_url' => $canCreate
+                ? route('order-follow-ups.create', ['order' => $order->uuid])
+                : null,
+            'active_ticket_count' => $activeCount,
+            'active_ticket_reference' => $activeReference,
+            'view_ticket_url' => $viewTicketUrl,
+        ];
     }
 
     /**

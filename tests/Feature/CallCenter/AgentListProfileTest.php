@@ -235,13 +235,21 @@ class AgentListProfileTest extends TestCase
 
         $ownerMenu = $menuService->getForUser($owner->fresh(['role.portal', 'company.portal']));
         $ownerLabels = $this->flattenMenuLabels($ownerMenu);
-        $this->assertContains('Agents', $ownerLabels);
-        $this->assertContains('Call Center', $ownerLabels);
+        $ownerSections = array_map(
+            static fn ($section) => $section->getTitle(),
+            $ownerMenu->getSections()
+        );
+        $this->assertContains('Call Center Agents', $ownerLabels);
+        $this->assertContains('PROFILES', $ownerSections);
+        $this->assertNotContains('CALL CENTER', $ownerSections);
+        $this->assertNotContains('Call Center', $ownerLabels);
+        $this->assertNotContains('Agents', $ownerLabels);
 
         $agentMenu = $menuService->getForUser($agent->fresh(['role.portal', 'company.portal']));
         $agentLabels = $this->flattenMenuLabels($agentMenu);
-        $this->assertNotContains('Agents', $agentLabels);
+        $this->assertNotContains('Call Center Agents', $agentLabels);
         $this->assertNotContains('Call Center', $agentLabels);
+        $this->assertNotContains('Agents', $agentLabels);
     }
 
     public function test_service_pagination_applies_filters_without_loading_all_rows(): void

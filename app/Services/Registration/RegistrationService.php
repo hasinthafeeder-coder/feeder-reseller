@@ -104,9 +104,15 @@ class RegistrationService
             ]);
         }
 
-        if ($referralCode !== null && trim($referralCode) !== '') {
-            $this->referralService->validateReferralCode($referralCode);
+        $normalizedReferralCode = trim((string) ($referralCode ?? ''));
+
+        if ($normalizedReferralCode === '') {
+            throw ValidationException::withMessages([
+                'ref' => 'A valid invitation link is required to register.',
+            ]);
         }
+
+        $this->referralService->validateReferralCode($normalizedReferralCode);
 
         /*
     |--------------------------------------------------------------------------
@@ -380,10 +386,16 @@ class RegistrationService
                 throw ValidationException::withMessages($errors);
             }
 
-            if ($referralCode !== null && trim($referralCode) !== '') {
-                $this->referralService->validateReferralCode($referralCode, $user);
-                $this->referralService->createPermanentRelationship($user, $referralCode);
+            $normalizedReferralCode = trim((string) ($referralCode ?? ''));
+
+            if ($normalizedReferralCode === '') {
+                throw ValidationException::withMessages([
+                    'ref' => 'A valid invitation link is required to register.',
+                ]);
             }
+
+            $this->referralService->validateReferralCode($normalizedReferralCode, $user);
+            $this->referralService->createPermanentRelationship($user, $normalizedReferralCode);
 
             $user->status = UserStatus::PENDING;
             $user->save();

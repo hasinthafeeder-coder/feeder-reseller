@@ -53,6 +53,14 @@
     $youtubeEmbedUrl = $product?->youtubeEmbedUrl();
     $hasWarranty = (bool) ($product?->hasWarranty());
     $warrantyPeriod = $hasWarranty ? trim((string) $product?->warranty_period) : null;
+    $storefrontLinkUrl = $storefrontLinkUrl ?? session('storefront_link_url');
+    $canGenerateStorefrontLink = (bool) ($canGenerateStorefrontLink ?? false);
+    $storefrontLinkSelectedSellingPrice = $storefrontLinkSelectedSellingPrice ?? null;
+    $storefrontSuggestedPriceMin = $storefrontSuggestedPriceMin ?? null;
+    $storefrontSuggestedPriceMax = $storefrontSuggestedPriceMax ?? null;
+    $needsStorefrontSellingPrice = ! $priceLocked
+        && $storefrontSuggestedPriceMin !== null
+        && $storefrontSuggestedPriceMax !== null;
 @endphp
 
 @section('content')
@@ -134,6 +142,139 @@
                             <a href="{{ route('products.index') }}" class="btn btn-outline-secondary btn-sm">Back</a>
                         </div>
                     </div>
+
+                    @if ($canGenerateStorefrontLink || filled($storefrontLinkUrl))
+                        <div class="border rounded-10 p-3 bg-light-subtle mb-4"
+                            id="storefront-link-panel"
+                            data-generate-url="{{ route('products.storefront-link.generate', $product) }}"
+                            data-has-link="{{ filled($storefrontLinkUrl) ? '1' : '0' }}"
+                            data-price-locked="{{ $priceLocked ? '1' : '0' }}"
+                            data-needs-price="{{ $needsStorefrontSellingPrice ? '1' : '0' }}">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                                <div>
+                                    <h5 class="mb-1">Storefront Link</h5>
+                                    <p class="fs-13 text-body mb-0">
+                                        Share a one-time public product page for this item. The same link is reused for this product.
+                                    </p>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2 align-items-center">
+                                    @if ($canGenerateStorefrontLink)
+                                        <form method="POST"
+                                            action="{{ route('products.storefront-link.generate', $product) }}"
+                                            id="storefront-link-generate-form"
+                                            class="d-inline">
+                                            @csrf
+                                            @if ($needsStorefrontSellingPrice && blank($storefrontLinkUrl))
+                                                <div class="d-flex flex-wrap gap-2 align-items-end mb-2">
+                                                    <div>
+                                                        <label for="storefrontSelectedSellingPrice" class="form-label fs-12 mb-1">
+                                                            Selling price
+                                                            ({{ $formatAmount($storefrontSuggestedPriceMin) }}
+                                                            —
+                                                            {{ $formatAmount($storefrontSuggestedPriceMax) }})
+                                                        </label>
+                                                        <input type="number"
+                                                            step="0.01"
+                                                            min="{{ $storefrontSuggestedPriceMin }}"
+                                                            max="{{ $storefrontSuggestedPriceMax }}"
+                                                            class="form-control form-control-sm"
+                                                            style="min-width: 140px;"
+                                                            id="storefrontSelectedSellingPrice"
+                                                            name="selected_selling_price"
+                                                            value="{{ old('selected_selling_price') }}"
+                                                            required>
+                                                    </div>
+                                                </div>
+                                            @endif
+                                            <button type="submit"
+                                                class="btn btn-primary btn-sm text-white"
+                                                id="storefrontLinkGenerateBtn">
+                                                Generate Link
+                                            </button>
+                                        </form>
+                                    @endif
+                                    <button type="button"
+                                        class="btn btn-outline-secondary btn-sm {{ filled($storefrontLinkUrl) ? '' : 'd-none' }}"
+                                        id="storefrontLinkHeaderCopyBtn"
+                                        data-storefront-copy>
+                                        Copy Link
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="storefront-link-url-row"
+                                class="{{ filled($storefrontLinkUrl) ? '' : 'd-none' }}">
+                                <div class="input-group">
+                                    <input id="storefrontLinkInput"
+                                        type="text"
+                                        class="form-control"
+                                        value="{{ $storefrontLinkUrl }}"
+                                        readonly
+                                        aria-label="Storefront link URL">
+                                    <button class="btn btn-outline-secondary"
+                                        type="button"
+                                        id="storefrontLinkCopyBtn"
+                                        data-storefront-copy>
+                                        Copy Link
+                                    </button>
+                                </div>
+                                <p id="storefront-link-saved-price"
+                                    class="fs-13 text-body mb-0 mt-2 {{ $storefrontLinkSelectedSellingPrice !== null ? '' : 'd-none' }}">
+                                    Saved selling price:
+                                    <strong id="storefront-link-saved-price-value">
+                                        {{ $storefrontLinkSelectedSellingPrice !== null ? $formatAmount($storefrontLinkSelectedSellingPrice) : '' }}
+                                    </strong>
+                                </p>
+                            </div>
+
+                            @if ($canGenerateStorefrontLink && $needsStorefrontSellingPrice && filled($storefrontLinkUrl))
+                                <form method="POST"
+                                    action="{{ route('products.storefront-link.price.update', $product) }}"
+                                    id="storefront-link-price-form"
+                                    class="mt-3">
+                                    @csrf
+                                    <div class="d-flex flex-wrap gap-2 align-items-end">
+                                        <div>
+                                            <label for="storefrontUpdateSellingPrice" class="form-label fs-12 mb-1">
+                                                Update selling price
+                                                ({{ $formatAmount($storefrontSuggestedPriceMin) }}
+                                                —
+                                                {{ $formatAmount($storefrontSuggestedPriceMax) }})
+                                            </label>
+                                            <input type="number"
+                                                step="0.01"
+                                                min="{{ $storefrontSuggestedPriceMin }}"
+                                                max="{{ $storefrontSuggestedPriceMax }}"
+                                                class="form-control form-control-sm"
+                                                style="min-width: 140px;"
+                                                id="storefrontUpdateSellingPrice"
+                                                name="selected_selling_price"
+                                                value="{{ old('selected_selling_price', $storefrontLinkSelectedSellingPrice) }}"
+                                                required>
+                                        </div>
+                                        <button type="submit" class="btn btn-outline-primary btn-sm" id="storefrontLinkPriceUpdateBtn">
+                                            Update Price
+                                        </button>
+                                    </div>
+                                </form>
+                            @endif
+
+                            <p id="storefront-link-feedback"
+                                class="fs-13 mb-0 mt-2 d-none"
+                                role="status"
+                                aria-live="polite"></p>
+
+                            @if (! $canGenerateStorefrontLink && blank($storefrontLinkUrl))
+                                <p class="fs-13 text-body mb-0">
+                                    This product is not eligible for a storefront link (must be approved, active, system visible, and web visible).
+                                </p>
+                            @elseif ($canGenerateStorefrontLink && ! $priceLocked && ! $needsStorefrontSellingPrice)
+                                <p class="fs-13 text-danger mb-0 mt-2">
+                                    This unlocked product has no valid suggested selling-price range, so a storefront link cannot be generated.
+                                </p>
+                            @endif
+                        </div>
+                    @endif
 
                     <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
                         <div class="d-flex align-items-center gap-1">
@@ -624,6 +765,250 @@
             });
 
             updateVariantDisplay();
+        })();
+
+        (function() {
+            var panel = document.getElementById('storefront-link-panel');
+            if (!panel) {
+                return;
+            }
+
+            var generateForm = document.getElementById('storefront-link-generate-form');
+            var generateBtn = document.getElementById('storefrontLinkGenerateBtn');
+            var priceForm = document.getElementById('storefront-link-price-form');
+            var priceUpdateBtn = document.getElementById('storefrontLinkPriceUpdateBtn');
+            var urlRow = document.getElementById('storefront-link-url-row');
+            var urlInput = document.getElementById('storefrontLinkInput');
+            var headerCopyBtn = document.getElementById('storefrontLinkHeaderCopyBtn');
+            var savedPriceRow = document.getElementById('storefront-link-saved-price');
+            var savedPriceValue = document.getElementById('storefront-link-saved-price-value');
+            var feedback = document.getElementById('storefront-link-feedback');
+            var feedbackTimer = null;
+            var currencyCode = @json($currencyCode);
+
+            function showFeedback(message, isError) {
+                if (!feedback) {
+                    return;
+                }
+
+                feedback.textContent = message;
+                feedback.classList.remove('d-none', 'text-success', 'text-danger');
+                feedback.classList.add(isError ? 'text-danger' : 'text-success');
+
+                window.clearTimeout(feedbackTimer);
+                feedbackTimer = window.setTimeout(function() {
+                    feedback.classList.add('d-none');
+                    feedback.textContent = '';
+                }, 2500);
+            }
+
+            function formatMoney(amount) {
+                var value = Number(amount);
+                if (!Number.isFinite(value)) {
+                    return '';
+                }
+
+                return (currencyCode || '') + ' ' + value.toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            }
+
+            function updateSavedPrice(price) {
+                if (!savedPriceRow || !savedPriceValue) {
+                    return;
+                }
+
+                if (price === null || price === undefined || price === '') {
+                    savedPriceRow.classList.add('d-none');
+                    savedPriceValue.textContent = '';
+                    return;
+                }
+
+                savedPriceValue.textContent = formatMoney(price);
+                savedPriceRow.classList.remove('d-none');
+            }
+
+            function revealLink(url, selectedPrice) {
+                if (!urlInput || !urlRow) {
+                    return;
+                }
+
+                urlInput.value = url;
+                urlRow.classList.remove('d-none');
+                if (headerCopyBtn) {
+                    headerCopyBtn.classList.remove('d-none');
+                }
+                panel.setAttribute('data-has-link', '1');
+                updateSavedPrice(selectedPrice);
+            }
+
+            function parseJsonResponse(response) {
+                return response.json().then(function(payload) {
+                    return {
+                        ok: response.ok,
+                        status: response.status,
+                        payload: payload
+                    };
+                }).catch(function() {
+                    return {
+                        ok: response.ok,
+                        status: response.status,
+                        payload: null
+                    };
+                });
+            }
+
+            function firstErrorMessage(payload, fallback) {
+                if (payload && payload.message) {
+                    return payload.message;
+                }
+
+                if (payload && payload.errors) {
+                    var firstKey = Object.keys(payload.errors)[0];
+                    if (firstKey && payload.errors[firstKey][0]) {
+                        return payload.errors[firstKey][0];
+                    }
+                }
+
+                return fallback;
+            }
+
+            function postForm(form, button) {
+                if (button) {
+                    button.disabled = true;
+                }
+
+                var csrfToken = form.querySelector('input[name="_token"]');
+                var headers = {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                };
+
+                if (csrfToken) {
+                    headers['X-CSRF-TOKEN'] = csrfToken.value;
+                }
+
+                return fetch(form.action, {
+                    method: 'POST',
+                    headers: headers,
+                    credentials: 'same-origin',
+                    body: new FormData(form)
+                }).then(parseJsonResponse).finally(function() {
+                    if (button) {
+                        button.disabled = false;
+                    }
+                });
+            }
+
+            function copyStorefrontLink() {
+                var url = (urlInput && urlInput.value ? urlInput.value : '').trim();
+                if (!url) {
+                    showFeedback('No storefront link available to copy.', true);
+                    return;
+                }
+
+                function onSuccess() {
+                    showFeedback('Link copied to clipboard.', false);
+                }
+
+                function onError() {
+                    if (urlInput) {
+                        urlInput.focus();
+                        urlInput.select();
+                    }
+                    showFeedback('Unable to copy automatically. The link is selected — press Ctrl+C.', true);
+                }
+
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    navigator.clipboard.writeText(url).then(onSuccess).catch(function() {
+                        fallbackCopy(url, onSuccess, onError);
+                    });
+                    return;
+                }
+
+                fallbackCopy(url, onSuccess, onError);
+            }
+
+            function fallbackCopy(url, onSuccess, onError) {
+                var textarea = document.createElement('textarea');
+                textarea.value = url;
+                textarea.setAttribute('readonly', '');
+                textarea.style.position = 'fixed';
+                textarea.style.left = '-9999px';
+                document.body.appendChild(textarea);
+                textarea.select();
+
+                try {
+                    var succeeded = document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    if (succeeded) {
+                        onSuccess();
+                    } else {
+                        onError();
+                    }
+                } catch (error) {
+                    document.body.removeChild(textarea);
+                    onError();
+                }
+            }
+
+            panel.querySelectorAll('[data-storefront-copy]').forEach(function(button) {
+                button.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    copyStorefrontLink();
+                });
+            });
+
+            if (generateForm) {
+                generateForm.addEventListener('submit', function(event) {
+                    event.preventDefault();
+
+                    postForm(generateForm, generateBtn).then(function(result) {
+                        if (!result.ok || !result.payload || !result.payload.url) {
+                            showFeedback(
+                                firstErrorMessage(result.payload, 'Unable to generate storefront link.'),
+                                true
+                            );
+                            return;
+                        }
+
+                        revealLink(result.payload.url, result.payload.selected_selling_price);
+                        showFeedback(
+                            result.payload.created ? 'Storefront link generated.' : 'Existing storefront link loaded.',
+                            false
+                        );
+                    }).catch(function() {
+                        showFeedback('Unable to generate storefront link.', true);
+                    });
+                });
+            }
+
+            if (priceForm) {
+                priceForm.addEventListener('submit', function(event) {
+                    event.preventDefault();
+
+                    postForm(priceForm, priceUpdateBtn).then(function(result) {
+                        if (!result.ok || !result.payload || result.payload.selected_selling_price === undefined) {
+                            showFeedback(
+                                firstErrorMessage(result.payload, 'Unable to update storefront selling price.'),
+                                true
+                            );
+                            return;
+                        }
+
+                        if (result.payload.url) {
+                            revealLink(result.payload.url, result.payload.selected_selling_price);
+                        } else {
+                            updateSavedPrice(result.payload.selected_selling_price);
+                        }
+
+                        showFeedback('Storefront link selling price updated.', false);
+                    }).catch(function() {
+                        showFeedback('Unable to update storefront selling price.', true);
+                    });
+                });
+            }
         })();
     </script>
 @endpush

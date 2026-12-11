@@ -248,7 +248,14 @@
                     </p>
                 @endunless
             </div>
-            <a href="{{ route('orders.index', ['workspace' => 'call-center']) }}" class="btn btn-light border">Back to Call Center</a>
+            <div class="d-flex flex-wrap gap-2">
+                @if ($authUser !== null && app(\Feeder\Core\Services\CourierTicket\CourierTicketEligibilityService::class)->canResellerReportIssue($authUser, $order))
+                    <a href="{{ route('order-follow-ups.create', $order->uuid) }}" class="btn btn-outline-danger">
+                        Report an Issue
+                    </a>
+                @endif
+                <a href="{{ route('orders.index', ['workspace' => 'call-center']) }}" class="btn btn-light border">Back to Call Center</a>
+            </div>
         </div>
 
         <nav aria-label="breadcrumb" class="mb-4">

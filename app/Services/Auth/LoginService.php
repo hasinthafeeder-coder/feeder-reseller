@@ -61,11 +61,22 @@ class LoginService
 
     private function validateUserStatus(User $user): void
     {
-        if ($user->status !== UserStatus::ACTIVE) {
-            throw ValidationException::withMessages([
-                'identifier' => $this->getUserStatusMessage($user->status),
-            ]);
+        if ($user->status === UserStatus::ACTIVE) {
+            return;
         }
+
+        // Allow authentication when suspended solely for an unpaid monthly target fine
+        // so the reseller can reach the compliance / receipt upload page.
+        if (
+            $user->status === UserStatus::SUSPENDED
+            && $user->company?->isSuspendedForMonthlyOrderTargetFine()
+        ) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'identifier' => $this->getUserStatusMessage($user->status),
+        ]);
     }
 
     private function validateCompany(User $user, PortalCode $portal): void
@@ -76,12 +87,12 @@ class LoginService
             ]);
         }
 
+        $companyStatus = $user->company->status;
+        $monthlyFineSuspension = $user->company->isSuspendedForMonthlyOrderTargetFine();
 
-        if ($user->company->status !== CompanyStatus::ACTIVE) {
+        if ($companyStatus !== CompanyStatus::ACTIVE && ! $monthlyFineSuspension) {
             throw ValidationException::withMessages([
-                'identifier' => $this->getCompanyStatusMessage(
-                    $user->company->status
-                ),
+                'identifier' => $this->getCompanyStatusMessage($companyStatus),
             ]);
         }
 

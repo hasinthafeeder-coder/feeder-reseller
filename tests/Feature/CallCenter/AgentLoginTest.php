@@ -77,7 +77,7 @@ class AgentLoginTest extends TestCase
             'password' => $password,
         ]);
 
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect(route('cca.dashboard'));
         $this->assertAuthenticatedAs($agent);
         $this->assertTrue(Auth::check());
         $this->assertSame($agent->id, Auth::id());
@@ -419,7 +419,7 @@ class AgentLoginTest extends TestCase
             'company_id' => 999999,
             'status' => UserStatus::SUSPENDED->value,
             'permissions' => [AgentService::PERMISSION_VIEW],
-        ])->assertRedirect(route('dashboard'));
+        ])->assertRedirect(route('cca.dashboard'));
 
         $authenticated = Auth::user()->fresh();
 

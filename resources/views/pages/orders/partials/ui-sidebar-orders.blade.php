@@ -39,7 +39,7 @@
         @if ($orderUiCanImport)
         <li class="menu-item">
             <a href="{{ $orderUiUrls['import'] }}" class="menu-link {{ $orderUiIsImport ? 'active' : '' }}">
-                Import Order
+                Import Orders
             </a>
         </li>
         @endif
@@ -47,28 +47,45 @@
 </li>
 @endif
 @if ($orderUiCanView)
-<li class="menu-item">
-    <a href="{{ $orderUiUrls['call_center'] }}" class="menu-link {{ $orderUiIsCallCenter ? 'active' : '' }}">
-        <span class="material-symbols-outlined menu-icon">headset_mic</span>
-        <span class="title">Call Center Orders</span>
-    </a>
-</li>
-<li class="menu-item">
-    <a href="{{ $orderUiUrls['ongoing'] }}" class="menu-link {{ $orderUiIsOngoing || request()->routeIs('orders.show') ? 'active' : '' }}">
+@php
+    $orderUiActiveGroupOpen = $orderUiIsCallCenter
+        || request()->routeIs('orders.show')
+        || ($orderUiIsOngoing && ! $orderUiIsImport && ! $orderUiIsNew && ! $orderUiIsCallCenter);
+@endphp
+<li class="menu-item after-sub-menu {{ $orderUiActiveGroupOpen ? 'open' : '' }}">
+    <a href="javascript:void(0);" class="menu-link menu-toggle">
         <span class="material-symbols-outlined menu-icon">shopping_cart</span>
-        <span class="title">Ongoing Orders</span>
+        <span class="title">Active Orders</span>
     </a>
+    <ul class="menu-sub">
+        <li class="menu-item">
+            <a href="{{ $orderUiUrls['call_center'] }}" class="menu-link {{ $orderUiIsCallCenter ? 'active' : '' }}">
+                Call Center Orders
+            </a>
+        </li>
+        <li class="menu-item">
+            <a href="{{ $orderUiUrls['ongoing'] }}" class="menu-link {{ ($orderUiIsOngoing && ! $orderUiIsImport && ! $orderUiIsNew && ! $orderUiIsCallCenter) || request()->routeIs('orders.show') ? 'active' : '' }}">
+                Ongoing Orders
+            </a>
+        </li>
+    </ul>
 </li>
-<li class="menu-item">
-    <a href="{{ $orderUiUrls['completed'] }}" class="menu-link {{ $orderUiIsCompleted ? 'active' : '' }}">
+<li class="menu-item after-sub-menu {{ $orderUiIsCompleted || $orderUiIsArchived ? 'open' : '' }}">
+    <a href="javascript:void(0);" class="menu-link menu-toggle">
         <span class="material-symbols-outlined menu-icon">task_alt</span>
-        <span class="title">Completed Orders</span>
+        <span class="title">Complete Orders</span>
     </a>
-</li>
-<li class="menu-item">
-    <a href="{{ $orderUiUrls['archived'] }}" class="menu-link {{ $orderUiIsArchived ? 'active' : '' }}">
-        <span class="material-symbols-outlined menu-icon">inventory_2</span>
-        <span class="title">Archived Orders</span>
-    </a>
+    <ul class="menu-sub">
+        <li class="menu-item">
+            <a href="{{ $orderUiUrls['completed'] }}" class="menu-link {{ $orderUiIsCompleted ? 'active' : '' }}">
+                Completed Orders
+            </a>
+        </li>
+        <li class="menu-item">
+            <a href="{{ $orderUiUrls['archived'] }}" class="menu-link {{ $orderUiIsArchived ? 'active' : '' }}">
+                Achieved Orders
+            </a>
+        </li>
+    </ul>
 </li>
 @endif

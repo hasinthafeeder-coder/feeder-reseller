@@ -2,9 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Dashboard\ResellerDashboardCallCenterOverviewService;
+use App\Services\Dashboard\ResellerDashboardIntroducerBonusTargetService;
+use App\Services\Dashboard\ResellerDashboardMyTeamService;
+use App\Services\Dashboard\ResellerDashboardOrdersOverviewService;
+use App\Services\Dashboard\ResellerDashboardTotalSalesService;
 use Feeder\Core\Models\User;
 use Feeder\Core\Services\Meeting\MeetingBannerService;
 use Feeder\Core\Services\Notification\NotificationInboxService;
+use Feeder\Core\Services\Order\CallCenterAgentEligibilityService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -14,12 +21,88 @@ class DashboardController extends Controller
     public function __construct(
         private readonly NotificationInboxService $inbox,
         private readonly MeetingBannerService $meetingBanners,
+        private readonly ResellerDashboardOrdersOverviewService $ordersOverview,
+        private readonly ResellerDashboardCallCenterOverviewService $callCenterOverview,
+        private readonly ResellerDashboardTotalSalesService $totalSales,
+        private readonly ResellerDashboardMyTeamService $myTeam,
+        private readonly ResellerDashboardIntroducerBonusTargetService $introducerBonusTarget,
+        private readonly CallCenterAgentEligibilityService $ccaEligibilityService,
     ) {}
 
-    public function __invoke(): View
+    public function __invoke(): View|RedirectResponse
     {
         $slides = collect();
         $actor = Auth::user();
+
+        if (
+            $actor instanceof User
+            && $this->ccaEligibilityService->isEligible($actor, (int) $actor->company_id)
+        ) {
+            return redirect()->route('cca.dashboard');
+        }
+        $ordersOverviewCounts = $actor instanceof User
+            ? $this->ordersOverview->countsFor($actor)
+            : [
+                'call_center' => 0,
+                'confirmed' => 0,
+                'printing' => 0,
+                'packaging' => 0,
+                'dispatch' => 0,
+                'out_of_stock' => 0,
+            ];
+        $callCenterOverviewCounts = $actor instanceof User
+            ? $this->callCenterOverview->countsFor($actor)
+            : [
+                'pending' => 0,
+                'confirm' => 0,
+                'first_attempt' => 0,
+                'second_attempt' => 0,
+                'cancel' => 0,
+                'hold' => 0,
+            ];
+        $totalSalesChart = $actor instanceof User
+            ? $this->totalSales->chartFor($actor, null, null)
+            : [
+                'year' => (int) date('Y'),
+                'market' => [
+                    'id' => 0,
+                    'code' => '',
+                    'name' => '',
+                    'currency_code' => 'Currency unavailable',
+                    'currency_label' => 'Currency unavailable',
+                ],
+                'years' => [(int) date('Y')],
+                'months' => [],
+                'totals' => [
+                    'orders' => 0,
+                    'sales' => 0.0,
+                ],
+            ];
+        $totalSalesMarkets = $actor instanceof User
+            ? $this->totalSales->marketsFor($actor)
+            : [];
+        $myTeamSummary = $actor instanceof User
+            ? $this->myTeam->summaryFor($actor)
+            : [
+                'team_members' => 0,
+                'active_members' => 0,
+                'inactive_members' => 0,
+                'referral_link' => null,
+            ];
+        $introducerBonusTargetProgress = $actor instanceof User
+            ? $this->introducerBonusTarget->progressFor($actor)
+            : [
+                'available' => false,
+                'status' => 'unavailable',
+                'message' => 'Monthly target progress is unavailable',
+                'eligible_count' => 0,
+                'remaining_count' => 0,
+                'target' => 0,
+                'percent' => 0,
+                'bypass_enabled' => false,
+                'market' => ['id' => 0, 'code' => '', 'name' => ''],
+                'period' => ['year' => 0, 'month' => 0, 'timezone' => ''],
+            ];
 
         if (
             $actor instanceof User
@@ -71,6 +154,12 @@ class DashboardController extends Controller
         return view('pages.main.dashboard', [
             'dashboardBanners' => $slides,
             'notificationBanners' => $slides,
+            'ordersOverview' => $ordersOverviewCounts,
+            'callCenterOverview' => $callCenterOverviewCounts,
+            'totalSalesChart' => $totalSalesChart,
+            'totalSalesMarkets' => $totalSalesMarkets,
+            'myTeam' => $myTeamSummary,
+            'introducerBonusTarget' => $introducerBonusTargetProgress,
         ]);
     }
 }

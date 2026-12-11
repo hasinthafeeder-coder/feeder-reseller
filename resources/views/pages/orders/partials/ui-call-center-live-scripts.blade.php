@@ -107,6 +107,27 @@
             return String(status || '').toLowerCase().replace(/_/g, '-');
         }
 
+        function sourceBadgeHtml(order) {
+            var raw = String(order.source || '').toLowerCase();
+            var label = String(order.sourceLabel || '').trim();
+            var css = 'is-manual';
+
+            if (raw === 'meta_import' || raw === 'meta' || label.toLowerCase() === 'meta') {
+                css = 'is-meta';
+                label = label || 'Meta';
+            } else if (raw === 'web' || label.toLowerCase() === 'web') {
+                css = 'is-web';
+                label = label || 'Web';
+            } else if (raw === 'api' || label.toLowerCase() === 'api') {
+                css = 'is-api';
+                label = label || 'API';
+            } else {
+                label = label || 'Manual';
+            }
+
+            return '<span class="badge-source ' + css + '">' + escapeHtml(label) + '</span>';
+        }
+
         function assignmentHtml(order) {
             if (order.assignment === 'pool') {
                 return '<div class="assign-block"><span class="badge-assign is-pool">\u25CF Order Pool</span></div>';
@@ -407,7 +428,12 @@
                                     ? '<div class="order-sub">' + escapeHtml(order.trackingId) + '</div>'
                                     : ''))
                             : '<span class="order-sub">\u2014</span>') + '</td>' +
-                        '<td><span class="badge-status is-' + escapeHtml(statusCssClass(order.status)) + '">' + escapeHtml(order.statusLabel || order.status) + '</span></td>' +
+                        '<td>' +
+                        '<div class="d-flex flex-column gap-1 align-items-start">' +
+                        '<span class="badge-status is-' + escapeHtml(statusCssClass(order.status)) + '">' + escapeHtml(order.statusLabel || order.status) + '</span>' +
+                        sourceBadgeHtml(order) +
+                        '</div>' +
+                        '</td>' +
                         '<td><div class="order-sub">' + formatDate(order.createdAt) + '</div></td>' +
                         '<td class="text-center">' + actionsCellHtml(order) + '</td>' +
                         '</tr>';

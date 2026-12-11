@@ -370,6 +370,7 @@ class ResellerOrderListService
             'source' => strtolower($order->source instanceof OrderSource
                 ? $order->source->value
                 : (string) $order->source),
+            'sourceLabel' => $this->sourceDisplayLabel($order->source),
             'createdByRole' => $createdByRole,
             'assignment' => $assignment,
             'ccaId' => $order->cca_id !== null ? (int) $order->cca_id : null,
@@ -478,6 +479,27 @@ class ResellerOrderListService
             ],
             OrderSource::cases()
         );
+    }
+
+    private function sourceDisplayLabel(mixed $source): string
+    {
+        $enum = $source instanceof OrderSource
+            ? $source
+            : OrderSource::tryFrom((string) $source);
+
+        if ($enum === null) {
+            $normalized = strtoupper(trim((string) $source));
+
+            return match ($normalized) {
+                'MANUAL' => 'Manual',
+                'META_IMPORT', 'META' => 'Meta',
+                'WEB' => 'Web',
+                'API' => 'API',
+                default => $normalized !== '' ? $normalized : '—',
+            };
+        }
+
+        return $enum->shortLabel();
     }
 
     public function findForCompany(User $actor, string $orderUuid): ?Order
@@ -626,6 +648,9 @@ class ResellerOrderListService
             }
             if ($source === null && strtolower($filters['source']) === 'meta') {
                 $source = OrderSource::META_IMPORT;
+            }
+            if ($source === null && strtolower($filters['source']) === 'web') {
+                $source = OrderSource::WEB;
             }
 
             if ($source !== null) {

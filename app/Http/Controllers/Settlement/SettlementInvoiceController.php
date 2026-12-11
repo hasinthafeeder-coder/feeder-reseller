@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Settlement\ResellerSettlementInvoiceReadService;
 use Feeder\Core\Models\ResellerSettlementInvoice;
 use Feeder\Core\Models\User;
+use Feeder\Core\Services\Order\CallCenterAgentEligibilityService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -20,6 +21,7 @@ class SettlementInvoiceController extends Controller
 {
     public function __construct(
         private readonly ResellerSettlementInvoiceReadService $readService,
+        private readonly CallCenterAgentEligibilityService $ccaEligibilityService,
     ) {}
 
     public function index(Request $request): View
@@ -54,6 +56,10 @@ class SettlementInvoiceController extends Controller
 
         if (! $user instanceof User) {
             throw new AccessDeniedHttpException('Authentication required.');
+        }
+
+        if ($this->ccaEligibilityService->isEligible($user, (int) $user->company_id)) {
+            throw new AccessDeniedHttpException('Call Center Agents cannot access Settlement Invoices.');
         }
 
         return $user;
