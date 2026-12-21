@@ -25,8 +25,10 @@ use Feeder\Core\Models\User;
 use Feeder\Core\Models\UserProfile;
 use Feeder\Core\Services\CourierTicket\CourierTicketService;
 use Feeder\Core\Services\UuidService;
+use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\Support\UsesMysqlTestDatabase;
@@ -42,6 +44,34 @@ class OrderFollowUpTicketTest extends TestCase
         $this->setUpMysqlTestDatabase();
         config(['cache.default' => 'array']);
         Storage::fake('local');
+        $this->fakeFeederFilesApi();
+    }
+
+    private function fakeFeederFilesApi(): void
+    {
+        Http::fake(function (Request $request) {
+            $url = $request->url();
+
+            if (str_contains($url, '/api/files/upload')) {
+                return Http::response([
+                    'message' => 'File uploaded successfully.',
+                    'file' => [
+                        'uuid' => strtoupper(Str::random(10)),
+                        'original_name' => 'box.png',
+                        'mime_type' => 'image/png',
+                        'size' => 1024,
+                    ],
+                ], 201);
+            }
+
+            if (str_contains($url, '/api/files/') && (str_contains($url, '/view') || str_contains($url, '/download'))) {
+                return Http::response('fake-ticket-image', 200, [
+                    'Content-Type' => 'image/png',
+                ]);
+            }
+
+            return Http::response(['status' => 'ok'], 200);
+        });
     }
 
     protected function tearDown(): void

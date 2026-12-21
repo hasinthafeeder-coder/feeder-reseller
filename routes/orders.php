@@ -120,6 +120,11 @@ Route::prefix('orders')->group(function () {
         ->where('order', '[A-Za-z0-9-]+')
         ->name('orders.show');
 
+    Route::get('/{order}/tracking', [OrderController::class, 'tracking'])
+        ->middleware('permission:orders.view')
+        ->where('order', '[A-Za-z0-9-]+')
+        ->name('orders.tracking');
+
     Route::post('/{order}', [OrderController::class, 'update'])
         ->middleware('permission:orders.update')
         ->where('order', '[A-Za-z0-9-]+')

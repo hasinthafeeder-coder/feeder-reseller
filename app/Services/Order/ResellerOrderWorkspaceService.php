@@ -10,6 +10,7 @@ use Feeder\Core\Models\OrderItem;
 use Feeder\Core\Models\ResellerSettlementInvoice;
 use Feeder\Core\Models\ResellerSettlementInvoiceLine;
 use Feeder\Core\Models\User;
+use Feeder\Core\Services\Courier\OrderTrackingService;
 use Feeder\Core\Services\CourierTicket\CourierTicketEligibilityService;
 use Feeder\Core\Services\Order\CompletedOrderArchiveWindow;
 use Illuminate\Database\Eloquent\Builder;
@@ -50,6 +51,7 @@ class ResellerOrderWorkspaceService
 
     public function __construct(
         private readonly CourierTicketEligibilityService $ticketEligibility,
+        private readonly OrderTrackingService $orderTrackingService,
     ) {}
 
     /**
@@ -298,6 +300,12 @@ class ResellerOrderWorkspaceService
             $row['active_ticket_count'] = $ticketActions['active_ticket_count'];
             $row['active_ticket_reference'] = $ticketActions['active_ticket_reference'];
             $row['view_ticket_url'] = $ticketActions['view_ticket_url'];
+
+            $canTrack = $this->orderTrackingService->canTrackOrder($order);
+            $row['can_track_order'] = $canTrack;
+            $row['track_order_url'] = $canTrack
+                ? route('orders.tracking', ['order' => $order->uuid])
+                : null;
 
             return $row;
         }

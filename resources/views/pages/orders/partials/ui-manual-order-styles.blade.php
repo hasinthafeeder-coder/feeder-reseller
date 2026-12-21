@@ -77,9 +77,85 @@
         .order-create-prototype #customerExtraPanel.hidden,
         .order-create-prototype #afterHoursPanel.hidden,
         .order-create-prototype #duplicatePanel.hidden,
+        .order-create-prototype #autoFillResultMessage.hidden,
         .order-create-prototype .product-search-results.hidden,
         .order-create-prototype .orders-proto-modal.hidden {
             display: none;
+        }
+
+        .order-create-prototype .paste-customer-message-row {
+            display: flex;
+            align-items: stretch;
+            gap: 0.5rem;
+            min-width: 0;
+        }
+
+        .order-create-prototype .paste-customer-message-input {
+            flex: 1 1 auto;
+            min-width: 0;
+            min-height: 78px;
+            resize: vertical;
+        }
+
+        .order-create-prototype .paste-customer-message-actions {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .order-create-prototype .paste-customer-message-btn {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+        }
+
+        .order-create-prototype .paste-customer-message-btn i {
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        @media (max-width: 420px) {
+            .order-create-prototype .paste-customer-message-row {
+                flex-wrap: wrap;
+            }
+
+            .order-create-prototype .paste-customer-message-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+
+        .order-create-prototype .paste-autofill-result {
+            padding: 0.55rem 0.75rem;
+            border-radius: 8px;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            background: #f8fafc;
+            color: #334155;
+            line-height: 1.45;
+        }
+
+        .order-create-prototype .paste-autofill-result.is-success {
+            border-color: rgba(25, 135, 84, 0.28);
+            background: #edf7f1;
+            color: #0f5132;
+        }
+
+        .order-create-prototype .paste-autofill-result.is-warning {
+            border-color: rgba(255, 193, 7, 0.45);
+            background: #fff8e6;
+            color: #664d03;
+        }
+
+        .order-create-prototype .paste-autofill-result.is-muted {
+            border-color: rgba(15, 23, 42, 0.08);
+            background: #f8fafc;
+            color: #64748b;
         }
 
         .order-create-prototype .customer-banned-warning {

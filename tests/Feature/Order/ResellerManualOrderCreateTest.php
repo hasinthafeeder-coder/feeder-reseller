@@ -98,6 +98,22 @@ class ResellerManualOrderCreateTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_create_page_includes_paste_customer_message_autofill_ui(): void
+    {
+        $reseller = $this->makeResellerWithPermission(['orders.create', 'orders.view']);
+
+        $this->actingAs($reseller)
+            ->get(route('orders.create'))
+            ->assertOk()
+            ->assertSee('Paste Customer Message', false)
+            ->assertSee('Name: Nimal Perera', false)
+            ->assertSee('id="customerMessagePaste"', false)
+            ->assertSee('id="autoFillFromMessageBtn"', false)
+            ->assertSee('aria-label="Auto-fill customer details"', false)
+            ->assertSee('aria-label="Clear customer message"', false)
+            ->assertSee('assets/js/custom/customer-message-extract.js', false);
+    }
+
     public function test_valid_manual_order_succeeds_as_pending_manual(): void
     {
         $reseller = $this->makeResellerWithPermission(['orders.create', 'orders.view']);

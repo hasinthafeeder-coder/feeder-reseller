@@ -17,7 +17,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class OrderFollowUpController extends Controller
 {
@@ -191,7 +191,7 @@ class OrderFollowUpController extends Controller
             ->with('status', 'Ticket reopened and returned to the courier for further investigation.');
     }
 
-    public function showAttachment(Request $request, CourierTicket $ticket, CourierTicketAttachment $attachment): StreamedResponse
+    public function showAttachment(Request $request, CourierTicket $ticket, CourierTicketAttachment $attachment): Response
     {
         if (! $this->policy->view($request->user(), $ticket) || (int) $attachment->ticket_id !== (int) $ticket->id) {
             abort(403);

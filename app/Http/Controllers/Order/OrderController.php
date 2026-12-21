@@ -26,10 +26,12 @@ use App\Services\Order\ResellerOrderWorkspaceService;
 use App\Services\Order\ResellerShipmentWorkflowService;
 use Feeder\Core\Enums\OrderStatus;
 use Feeder\Core\Exceptions\CourierProviderBookingException;
+use Feeder\Core\Exceptions\CourierTrackingException;
 use Feeder\Core\Exceptions\DuplicateOrderWarningException;
 use Feeder\Core\Models\Order;
 use Feeder\Core\Models\OrderComment;
 use Feeder\Core\Models\ProductVariant;
+use Feeder\Core\Services\Courier\OrderTrackingService;
 use Feeder\Core\Services\Order\DraftOrderCourierBookingService;
 use Feeder\Core\Services\Order\CallCenterAgentEligibilityService;
 use Illuminate\Http\JsonResponse;
@@ -50,6 +52,7 @@ class OrderController extends Controller
         private readonly ResellerOrderWorkflowService $orderWorkflowService,
         private readonly ResellerOrderAssignmentService $orderAssignmentService,
         private readonly ResellerShipmentWorkflowService $shipmentWorkflowService,
+        private readonly OrderTrackingService $orderTrackingService,
     ) {}
 
     public function index(IndexOrderRequest $request): View|JsonResponse
@@ -396,6 +399,32 @@ class OrderController extends Controller
             'shipmentBootstrap' => $found->shipment !== null
                 ? $this->shipmentWorkflowService->serializeBooking($found->shipment)
                 : null,
+        ]);
+    }
+
+    public function tracking(string $order): JsonResponse
+    {
+        $actor = Auth::user();
+        $found = $this->orderWorkflowService->findOrFailForCompany($actor, $order);
+
+        try {
+            $payload = $this->orderTrackingService->trackOrder($found);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'message' => collect($e->errors())->flatten()->first() ?: 'Order tracking is not available.',
+                'errors' => $e->errors(),
+                'retryable' => false,
+            ], 422);
+        } catch (CourierTrackingException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+                'category' => $e->category,
+                'retryable' => $e->retryable,
+            ], $e->httpStatus);
+        }
+
+        return response()->json([
+            'data' => $payload,
         ]);
     }
 

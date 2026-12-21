@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\FileServer\FileProxyService;
 use Feeder\Core\Models\User;
+use Feeder\Core\Services\CourierTicket\CourierTicketAttachmentService;
 use Feeder\Core\Services\Meeting\MeetingBannerService;
 use Feeder\Core\Services\MonthlyOrderTarget\ResellerMonthlyOrderTargetReceiptService;
 use Feeder\Core\Services\Notification\NotificationInboxService;
@@ -19,6 +20,7 @@ class FileProxyController extends Controller
         private readonly NotificationInboxService $notificationInbox,
         private readonly MeetingBannerService $meetingBanners,
         private readonly ResellerMonthlyOrderTargetReceiptService $monthlyTargetReceipts,
+        private readonly CourierTicketAttachmentService $courierTicketAttachments,
     ) {}
 
     public function thumbnail(string $uuid, string $size = 'md'): Response
@@ -54,5 +56,6 @@ class FileProxyController extends Controller
         $this->notificationInbox->authorizeBannerFileAccess($actor, $uuid);
         $this->meetingBanners->authorizeBannerFileAccess($actor, $uuid);
         $this->monthlyTargetReceipts->authorizeFileAccess($actor, $uuid);
+        $this->courierTicketAttachments->authorizeFileAccess($actor, $uuid);
     }
 }

@@ -78,6 +78,10 @@
     const confirmBankTransferApprovalBtn = document.getElementById('confirmBankTransferApprovalBtn');
     const duplicateOrderConfirmModal = document.getElementById('duplicateOrderConfirmModal');
     const confirmDuplicateOrderContinueBtn = document.getElementById('confirmDuplicateOrderContinueBtn');
+    const customerMessagePaste = document.getElementById('customerMessagePaste');
+    const autoFillFromMessageBtn = document.getElementById('autoFillFromMessageBtn');
+    const clearCustomerMessageBtn = document.getElementById('clearCustomerMessageBtn');
+    const autoFillResultMessage = document.getElementById('autoFillResultMessage');
 
     let lineIndex = 0;
     let pendingDuplicateContinue = null;
@@ -2000,6 +2004,319 @@
             updateOrderReview();
         });
     });
+
+    const AUTO_FILL_FIELD_LABELS = {
+        customer_name: 'Customer name',
+        primary_phone: 'Phone 1',
+        secondary_phone: 'Phone 2',
+        address_line1: 'Address',
+        district_name: 'District',
+        city_name: 'City',
+        quantity: 'Quantity',
+    };
+
+    function fieldHasValue(el) {
+        return !!(el && String(el.value || '').trim() !== '');
+    }
+
+    function dispatchInputEvents(el) {
+        if (!el) {
+            return;
+        }
+
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    function setAutoFillResult(message, tone) {
+        if (!autoFillResultMessage) {
+            return;
+        }
+
+        autoFillResultMessage.classList.remove('hidden', 'is-success', 'is-warning', 'is-muted');
+        if (tone) {
+            autoFillResultMessage.classList.add(tone);
+        }
+        autoFillResultMessage.textContent = message;
+    }
+
+    function clearAutoFillResult() {
+        if (!autoFillResultMessage) {
+            return;
+        }
+
+        autoFillResultMessage.classList.add('hidden');
+        autoFillResultMessage.classList.remove('is-success', 'is-warning', 'is-muted');
+        autoFillResultMessage.textContent = '';
+    }
+
+    function findSelectOptionByLabel(selectEl, label) {
+        if (!selectEl || !label) {
+            return null;
+        }
+
+        const wanted = String(label).trim().toLowerCase();
+        if (!wanted) {
+            return null;
+        }
+
+        return Array.from(selectEl.options).find((option) => {
+            if (!option.value) {
+                return false;
+            }
+            const optionLabel = String(option.dataset.name || option.textContent || '').trim().toLowerCase();
+            return optionLabel === wanted;
+        }) || null;
+    }
+
+    async function applyExtractedLocation(extracted) {
+        const reviewNotes = [];
+        let districtApplied = false;
+        let cityApplied = false;
+
+        if (!extracted.district && !extracted.city) {
+            return { districtApplied, cityApplied, reviewNotes };
+        }
+
+        const courier = selectedCourier();
+        if (!courier) {
+            if (extracted.district) {
+                reviewNotes.push('District extracted (“' + extracted.district + '”) — select a courier first, then set district manually.');
+            }
+            if (extracted.city) {
+                reviewNotes.push('City extracted (“' + extracted.city + '”) — select a courier first, then set city manually.');
+            }
+            return { districtApplied, cityApplied, reviewNotes };
+        }
+
+        if (extracted.district) {
+            if (!createCourierDistricts.length) {
+                await loadDistrictsForCourier();
+            }
+
+            const districtOption = findSelectOptionByLabel(courierDistrict, extracted.district);
+            if (districtOption) {
+                courierDistrict.value = districtOption.value;
+                await loadCities(courierDistrict.value);
+                syncLocationHiddenFields();
+                updateOrderReview();
+                districtApplied = true;
+            } else {
+                reviewNotes.push('District “' + extracted.district + '” was not found in the courier district list.');
+            }
+        }
+
+        if (extracted.city) {
+            if (!districtApplied && courierDistrict && !courierDistrict.value) {
+                reviewNotes.push('City “' + extracted.city + '” needs a matching district before it can be selected.');
+            } else {
+                const cityOption = findSelectOptionByLabel(courierCity, extracted.city);
+                if (cityOption) {
+                    courierCity.value = cityOption.value;
+                    syncLocationHiddenFields();
+                    updateOrderReview();
+                    cityApplied = true;
+                } else {
+                    reviewNotes.push('City “' + extracted.city + '” was not found in the courier city list.');
+                }
+            }
+        }
+
+        return { districtApplied, cityApplied, reviewNotes };
+    }
+
+    function applyExtractedQuantity(quantity) {
+        if (quantity === null || quantity === undefined) {
+            return { applied: false, reviewNote: null };
+        }
+
+        const qtyInputs = linesContainer
+            ? Array.from(linesContainer.querySelectorAll('.line-qty'))
+            : [];
+
+        if (qtyInputs.length !== 1) {
+            return {
+                applied: false,
+                reviewNote: 'Quantity ' + quantity + ' was extracted — set it on the order line manually.',
+            };
+        }
+
+        const qtyInput = qtyInputs[0];
+        const existing = String(qtyInput.value || '').trim();
+        if (existing !== '' && existing !== '1' && existing !== String(quantity)) {
+            const replaceQty = window.confirm(
+                'Quantity is already set to ' + existing + '. Replace it with ' + quantity + '?'
+            );
+            if (!replaceQty) {
+                return {
+                    applied: false,
+                    reviewNote: 'Quantity left unchanged (existing value kept).',
+                };
+            }
+        }
+
+        qtyInput.value = String(quantity);
+        dispatchInputEvents(qtyInput);
+        return { applied: true, reviewNote: null };
+    }
+
+    function buildOverwritePrompt(conflicts) {
+        const labels = conflicts.map((key) => AUTO_FILL_FIELD_LABELS[key] || key);
+        return 'These fields already have values:\n\n- '
+            + labels.join('\n- ')
+            + '\n\nReplace them with values from the pasted message?';
+    }
+
+    async function autoFillFromCustomerMessage() {
+        const extractor = window.FeederCustomerMessageExtract;
+        if (!extractor || typeof extractor.extractCustomerDetails !== 'function') {
+            setAutoFillResult('Auto-fill utility is unavailable. Refresh the page and try again.', 'is-warning');
+            return;
+        }
+
+        const message = String(customerMessagePaste?.value || '').trim();
+        if (!message) {
+            setAutoFillResult('Paste a customer message first, then click Auto-Fill Details.', 'is-muted');
+            return;
+        }
+
+        const extracted = extractor.extractCustomerDetails(message);
+        const planned = [];
+
+        if (extracted.customerName) {
+            planned.push({
+                key: 'customer_name',
+                el: customerName,
+                value: extracted.customerName,
+            });
+        }
+        if (extracted.primaryPhone) {
+            planned.push({
+                key: 'primary_phone',
+                el: primaryPhone,
+                value: extracted.primaryPhone,
+            });
+        }
+        if (extracted.secondaryPhone) {
+            planned.push({
+                key: 'secondary_phone',
+                el: secondaryPhone,
+                value: extracted.secondaryPhone,
+            });
+        }
+        if (extracted.address) {
+            planned.push({
+                key: 'address_line1',
+                el: addressLine1,
+                value: extracted.address,
+            });
+        }
+
+        if (!planned.length && !extracted.district && !extracted.city && extracted.quantity === null) {
+            setAutoFillResult(
+                'No reliable customer details were found. Fill name, phone, and address manually.',
+                'is-warning'
+            );
+            return;
+        }
+
+        const conflicts = planned
+            .filter((item) => fieldHasValue(item.el) && String(item.el.value).trim() !== String(item.value).trim())
+            .map((item) => item.key);
+
+        let replaceExisting = true;
+        if (conflicts.length) {
+            replaceExisting = window.confirm(buildOverwritePrompt(conflicts));
+        }
+
+        const filled = [];
+        const skipped = [];
+
+        planned.forEach((item) => {
+            const current = String(item.el?.value || '').trim();
+            if (current && current !== String(item.value).trim() && !replaceExisting) {
+                skipped.push(AUTO_FILL_FIELD_LABELS[item.key] || item.key);
+                return;
+            }
+
+            if (!item.el) {
+                return;
+            }
+
+            item.el.value = item.value;
+            if (item.key === 'address_line1' && fullAddressText) {
+                fullAddressText.value = item.value;
+            }
+            dispatchInputEvents(item.el);
+            filled.push(AUTO_FILL_FIELD_LABELS[item.key] || item.key);
+        });
+
+        const locationResult = await applyExtractedLocation(extracted);
+        if (locationResult.districtApplied) {
+            filled.push(AUTO_FILL_FIELD_LABELS.district_name);
+        }
+        if (locationResult.cityApplied) {
+            filled.push(AUTO_FILL_FIELD_LABELS.city_name);
+        }
+
+        const quantityResult = applyExtractedQuantity(extracted.quantity);
+        if (quantityResult.applied) {
+            filled.push(AUTO_FILL_FIELD_LABELS.quantity);
+        }
+
+        const reviewParts = [];
+        (extracted.needsReviewFields || []).forEach((key) => {
+            if (key === 'secondary_phone') {
+                return;
+            }
+            if (!filled.includes(AUTO_FILL_FIELD_LABELS[key]) && !skipped.includes(AUTO_FILL_FIELD_LABELS[key])) {
+                reviewParts.push(AUTO_FILL_FIELD_LABELS[key] || key);
+            }
+        });
+        locationResult.reviewNotes.forEach((note) => reviewParts.push(note));
+        if (quantityResult.reviewNote) {
+            reviewParts.push(quantityResult.reviewNote);
+        }
+        if (skipped.length) {
+            reviewParts.push('Kept existing values for: ' + skipped.join(', '));
+        }
+
+        if (filled.length) {
+            let summary = 'Filled: ' + filled.join(', ') + '.';
+            if (reviewParts.length) {
+                summary += ' Review manually: ' + reviewParts.join(' · ') + '.';
+            } else {
+                summary += ' Review all fields before submitting.';
+            }
+            setAutoFillResult(summary, reviewParts.length ? 'is-warning' : 'is-success');
+        } else {
+            setAutoFillResult(
+                reviewParts.length
+                    ? ('Nothing was filled. ' + reviewParts.join(' · '))
+                    : 'Nothing was filled. Enter customer details manually.',
+                'is-warning'
+            );
+        }
+
+        updateOrderReview();
+    }
+
+    if (autoFillFromMessageBtn) {
+        autoFillFromMessageBtn.addEventListener('click', () => {
+            autoFillFromCustomerMessage().catch(() => {
+                setAutoFillResult('Auto-fill failed unexpectedly. Enter details manually.', 'is-warning');
+            });
+        });
+    }
+
+    if (clearCustomerMessageBtn) {
+        clearCustomerMessageBtn.addEventListener('click', () => {
+            if (customerMessagePaste) {
+                customerMessagePaste.value = '';
+            }
+            clearAutoFillResult();
+        });
+    }
 
     confirmDuplicateOverride.addEventListener('change', () => {
         duplicateWarningOverriddenInput.value = confirmDuplicateOverride.checked ? '1' : '0';

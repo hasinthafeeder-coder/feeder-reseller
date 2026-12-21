@@ -200,4 +200,6 @@
             <div id="ongoingOrdersPaginationHost"></div>
         </div>
     </div>
+
+    @include('pages.orders.partials.ui-order-tracking-modal')
 </div>

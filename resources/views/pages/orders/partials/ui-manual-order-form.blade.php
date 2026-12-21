@@ -33,6 +33,42 @@
                             @endif
                         </div>
                         <div class="p-20">
+                            <div class="paste-customer-message mb-2 pb-2 border-bottom" id="pasteCustomerMessageSection">
+                                <h5 class="fs-16 mb-2">Paste Customer Message</h5>
+                                <label class="visually-hidden" for="customerMessagePaste">Customer message</label>
+                                <div class="paste-customer-message-row">
+                                    <textarea
+                                        class="form-control paste-customer-message-input"
+                                        id="customerMessagePaste"
+                                        rows="3"
+                                        placeholder="Name: Nimal Perera
+Phone: 0771234567
+Address: No. 25, Main Street, Gampaha
+Qty: 2"
+                                    ></textarea>
+                                    <div class="paste-customer-message-actions">
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-primary text-white paste-customer-message-btn"
+                                            id="autoFillFromMessageBtn"
+                                            title="Auto-fill customer details"
+                                            aria-label="Auto-fill customer details"
+                                        >
+                                            <i class="ri-magic-line" aria-hidden="true"></i>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-light border paste-customer-message-btn"
+                                            id="clearCustomerMessageBtn"
+                                            title="Clear customer message"
+                                            aria-label="Clear customer message"
+                                        >
+                                            <i class="ri-close-circle-line" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="autoFillResultMessage" class="paste-autofill-result fs-13 mt-2 hidden" role="status" aria-live="polite"></div>
+                            </div>
                             <div class="row g-3">
                                 <div class="col-12">
                                     <label class="label fs-14 mb-2" for="customerName">Customer name</label>
