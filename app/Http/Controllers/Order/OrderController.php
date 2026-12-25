@@ -11,6 +11,7 @@ use App\Http\Requests\Order\BulkOrderIdsRequest;
 use App\Http\Requests\Order\IndexOrderRequest;
 use App\Http\Requests\Order\RandomAssignOrderCcaAllocationsRequest;
 use App\Http\Requests\Order\RandomAssignOrderCcaRequest;
+use App\Http\Requests\Order\ReorderOrderRequest;
 use App\Http\Requests\Order\SearchOrderRequest;
 use App\Http\Requests\Order\StoreManualOrderRequest;
 use App\Http\Requests\Order\StoreOrderCommentRequest;
@@ -24,6 +25,7 @@ use App\Services\Order\ResellerOrderCatalogService;
 use App\Services\Order\ResellerOrderListService;
 use App\Services\Order\ResellerOrderWorkflowService;
 use App\Services\Order\ResellerOrderWorkspaceService;
+use App\Services\Order\ResellerReorderService;
 use App\Services\Order\ResellerShipmentWorkflowService;
 use Feeder\Core\Enums\OrderStatus;
 use Feeder\Core\Exceptions\CourierProviderBookingException;
@@ -54,6 +56,7 @@ class OrderController extends Controller
         private readonly ResellerOrderAssignmentService $orderAssignmentService,
         private readonly ResellerShipmentWorkflowService $shipmentWorkflowService,
         private readonly OrderTrackingService $orderTrackingService,
+        private readonly ResellerReorderService $reorderService,
     ) {}
 
     public function index(IndexOrderRequest $request): View|JsonResponse
@@ -494,6 +497,70 @@ class OrderController extends Controller
         return redirect()
             ->route('orders.show', $updated)
             ->with('success', 'Order '.$updated->order_number.' updated successfully.');
+    }
+
+    public function reorder(ReorderOrderRequest $request, string $order): RedirectResponse|JsonResponse
+    {
+        $actor = Auth::user();
+        $found = $this->orderWorkflowService->findOrFailForCompany($actor, $order);
+        $completedOrdersRoute = route('orders.index', ['workspace' => 'archived']);
+
+        try {
+            $result = $this->reorderService->reorder(
+                $actor,
+                $found,
+                $request->idempotencyKey(),
+                $request->duplicateWarningOverridden(),
+            );
+        } catch (DuplicateOrderWarningException $e) {
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'message' => 'Potential duplicate orders were found for this customer and product.',
+                    'errors' => $e->errors(),
+                    'duplicate_orders' => $this->manualOrderService->serializeDuplicates($e),
+                ], 422);
+            }
+
+            return redirect()
+                ->to($completedOrdersRoute)
+                ->withErrors($e->errors())
+                ->with('warning', 'Potential duplicate orders were found. Re-order was not created.');
+        } catch (ValidationException $e) {
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'message' => collect($e->errors())->flatten()->first() ?: 'Re-order failed.',
+                    'errors' => $e->errors(),
+                ], $e->status);
+            }
+
+            return redirect()
+                ->to($completedOrdersRoute)
+                ->withErrors($e->errors());
+        }
+
+        $created = $result['order'];
+        $message = 'Order '.$created->order_number.' created from '.$found->order_number
+            .'. Review the recalculated prices and confirm it.';
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'data' => [
+                    'uuid' => (string) $created->uuid,
+                    'order_number' => (string) $created->order_number,
+                    'status' => $created->status->value,
+                    'source_order_number' => (string) $found->order_number,
+                    'replayed' => $result['replayed'],
+                    'replay_protected' => $result['replay_protected'],
+                    'show_url' => route('orders.show', $created),
+                ],
+            ]);
+        }
+
+        return redirect()
+            ->route('orders.show', $created)
+            ->with('success', $message);
     }
 
     public function updateStatus(UpdateOrderStatusRequest $request, string $order): RedirectResponse

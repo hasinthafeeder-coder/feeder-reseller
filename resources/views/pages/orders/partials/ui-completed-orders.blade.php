@@ -222,3 +222,17 @@
         </div>
     </div>
 </div>
+
+<div id="completedReorderModal" class="orders-proto-modal modal-backdrop-proto hidden" role="dialog" aria-modal="true" aria-labelledby="completedReorderModalTitle">
+    <div class="modal-panel-proto">
+        <div class="modal-head d-flex justify-content-between align-items-center gap-2">
+            <h5 class="mb-0 fs-16" id="completedReorderModalTitle">Re-order</h5>
+            <button type="button" class="btn btn-sm btn-light border" data-close-modal="completedReorderModal" aria-label="Close">Close</button>
+        </div>
+        <div class="modal-body" id="completedReorderModalBody"></div>
+        <div class="modal-foot d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-light border" data-close-modal="completedReorderModal">Cancel</button>
+            <button type="button" class="btn btn-primary text-white" id="completedReorderConfirmBtn">Create Re-order</button>
+        </div>
+    </div>
+</div>

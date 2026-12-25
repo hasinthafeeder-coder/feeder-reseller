@@ -26,6 +26,18 @@
     const detailModal = document.getElementById('completedOrderDetailModal');
     const detailModalBody = document.getElementById('completedOrderDetailModalBody');
     const detailModalTitle = document.getElementById('completedOrderDetailModalTitle');
+    const reorderModal = document.getElementById('completedReorderModal');
+    const reorderModalBody = document.getElementById('completedReorderModalBody');
+    const reorderConfirmBtn = document.getElementById('completedReorderConfirmBtn');
+    const reorderState = {
+        order: null,
+        idempotencyKey: '',
+        overrideDuplicates: false,
+        processing: false,
+        retryable: false,
+        // reorder_url => key whose outcome is unknown; reopening the modal must reuse it.
+        uncertainKeys: {},
+    };
 
     let workspaceOrders = [];
     try {
@@ -327,6 +339,12 @@
                 'data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="View Order" ' +
                 'data-order-number="' + escapeHtml(order.order_number || '') + '">' +
                 '<i class="material-symbols-outlined fs-16 fw-normal text-primary">visibility</i></button>' +
+                (order.can_reorder && order.reorder_url
+                    ? '<button type="button" class="bg-transparent p-0 border-0 order-reorder-btn" ' +
+                        'data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Re-order" aria-label="Re-order" ' +
+                        'data-order-number="' + escapeHtml(order.order_number || '') + '">' +
+                        '<i class="material-symbols-outlined fs-16 fw-normal text-success">replay</i></button>'
+                    : '') +
                 '</div></td></tr>';
         }).join('');
     }
@@ -460,6 +478,189 @@
         }) || null;
     }
 
+    function getCsrfToken() {
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        return meta ? meta.content : '';
+    }
+
+    function newIdempotencyKey() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return window.crypto.randomUUID();
+        }
+        return Date.now().toString(36) + '-' +
+            Math.random().toString(36).slice(2) +
+            Math.random().toString(36).slice(2);
+    }
+
+    function setReorderProcessing(processing) {
+        reorderState.processing = processing;
+        if (reorderConfirmBtn) {
+            reorderConfirmBtn.disabled = processing;
+            if (processing) {
+                reorderConfirmBtn.textContent = 'Creating...';
+            } else if (reorderState.retryable) {
+                reorderConfirmBtn.textContent = 'Retry';
+            } else {
+                reorderConfirmBtn.textContent = reorderState.overrideDuplicates ? 'Create Anyway' : 'Create Re-order';
+            }
+        }
+        if (reorderState.order) {
+            tableBody.querySelectorAll('.order-reorder-btn').forEach(function (btn) {
+                if (btn.getAttribute('data-order-number') === String(reorderState.order.order_number || '')) {
+                    btn.disabled = processing;
+                }
+            });
+        }
+    }
+
+    function renderReorderConfirmation(order) {
+        reorderModalBody.innerHTML =
+            '<p class="mb-2">Create a new order for <strong>' + escapeHtml(order.customer_name || '—') + '</strong> ' +
+            'with the same products and quantities as <strong>' + escapeHtml(order.order_number || '') + '</strong>?</p>' +
+            '<div class="order-sub mb-2">' + escapeHtml(order.product || '—') + '</div>' +
+            '<div class="completed-detail-note">' +
+            'Customer, phone numbers and delivery address are copied. Product availability, prices, courier fee and ' +
+            'charges are recalculated at current rates, and the discount is reset to zero. ' +
+            'Waybill, courier booking and completion details are not copied. ' +
+            'The new order starts as Pending so you can review and confirm it.' +
+            '</div>';
+    }
+
+    function renderReorderDuplicates(message, duplicates) {
+        const rows = (duplicates || []).map(function (duplicate) {
+            const items = (duplicate.items || []).map(function (item) {
+                return escapeHtml(item.product || '') + ' × ' + escapeHtml(item.quantity);
+            }).join(', ');
+            return '<li><strong>' + escapeHtml(duplicate.order_number || '') + '</strong>' +
+                (items ? ' — ' + items : '') + '</li>';
+        }).join('');
+
+        reorderModalBody.innerHTML =
+            '<div class="alert alert-warning mb-2" role="alert">' + escapeHtml(message) + '</div>' +
+            (rows ? '<ul class="mb-2">' + rows + '</ul>' : '') +
+            '<p class="mb-0">Create the re-order anyway?</p>';
+    }
+
+    function showReorderNotice(type, message) {
+        const existing = reorderModalBody.querySelector('[data-reorder-notice]');
+        if (existing) {
+            existing.remove();
+        }
+        reorderModalBody.insertAdjacentHTML(
+            'afterbegin',
+            '<div class="alert alert-' + type + ' mb-2" role="alert" data-reorder-notice>' + escapeHtml(message) + '</div>'
+        );
+    }
+
+    // The request may still be running or may have committed: keep the same key so a
+    // retry replays the existing order instead of creating another one.
+    function keepKeyForRetry(message) {
+        reorderState.uncertainKeys[reorderState.order.reorder_url] = reorderState.idempotencyKey;
+        reorderState.retryable = true;
+        setReorderProcessing(false);
+        showReorderNotice('warning', message);
+    }
+
+    function forgetUncertainKey(order) {
+        delete reorderState.uncertainKeys[order.reorder_url];
+        reorderState.retryable = false;
+    }
+
+    function openReorderModal(order) {
+        if (!reorderModal || !reorderModalBody || reorderState.processing) {
+            return;
+        }
+        const uncertainKey = reorderState.uncertainKeys[order.reorder_url] || '';
+        reorderState.order = order;
+        reorderState.idempotencyKey = uncertainKey || newIdempotencyKey();
+        reorderState.overrideDuplicates = false;
+        reorderState.retryable = uncertainKey !== '';
+        renderReorderConfirmation(order);
+        setReorderProcessing(false);
+        if (uncertainKey) {
+            showReorderNotice(
+                'warning',
+                'A previous attempt for this order did not return a result. Retry to check whether it was created.'
+            );
+        }
+        reorderModal.classList.remove('hidden');
+    }
+
+    function closeReorderModal() {
+        if (!reorderModal || reorderState.processing) {
+            return;
+        }
+        reorderModal.classList.add('hidden');
+        reorderModalBody.innerHTML = '';
+        reorderState.order = null;
+        reorderState.idempotencyKey = '';
+        reorderState.overrideDuplicates = false;
+        reorderState.retryable = false;
+    }
+
+    async function submitReorder() {
+        const order = reorderState.order;
+        if (!order || !order.reorder_url || reorderState.processing) {
+            return;
+        }
+
+        setReorderProcessing(true);
+
+        let response;
+        let payload = {};
+        try {
+            response = await fetch(order.reorder_url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': getCsrfToken(),
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({
+                    idempotency_key: reorderState.idempotencyKey,
+                    duplicate_warning_overridden: reorderState.overrideDuplicates,
+                }),
+            });
+            payload = await response.json().catch(function () { return {}; });
+        } catch (error) {
+            keepKeyForRetry('Could not reach the server. Retry to check whether the re-order was created.');
+            return;
+        }
+
+        if (response.ok && payload.data && payload.data.show_url) {
+            forgetUncertainKey(order);
+            showAlert('success', payload.message || 'Re-order created.');
+            window.location.assign(payload.data.show_url);
+            return;
+        }
+
+        if (response.status === 409) {
+            keepKeyForRetry('This re-order is still processing. Please retry in a moment.');
+            return;
+        }
+
+        if (response.status >= 500) {
+            keepKeyForRetry('The server could not confirm the result. Retry to check whether the re-order was created.');
+            return;
+        }
+
+        forgetUncertainKey(order);
+
+        if (response.status === 422 && Array.isArray(payload.duplicate_orders) && payload.duplicate_orders.length) {
+            reorderState.overrideDuplicates = true;
+            setReorderProcessing(false);
+            renderReorderDuplicates(payload.message || 'Potential duplicate orders were found.', payload.duplicate_orders);
+            return;
+        }
+
+        const message = payload.message ||
+            (payload.errors ? Object.values(payload.errors).flat().join(' ') : 'Re-order failed.');
+        setReorderProcessing(false);
+        closeReorderModal();
+        showAlert('danger', message);
+    }
+
     filterForm.addEventListener('submit', function (event) {
         event.preventDefault();
         applyFormFilters(true);
@@ -529,6 +730,21 @@
     }
 
     tableBody.addEventListener('click', function (event) {
+        const reorderBtn = event.target.closest('.order-reorder-btn');
+        if (reorderBtn) {
+            if (reorderBtn.disabled) {
+                return;
+            }
+            const reorderTarget = findOrderByNumber(reorderBtn.getAttribute('data-order-number') || '');
+            if (!reorderTarget || !reorderTarget.can_reorder) {
+                showAlert('info', 'This order cannot be re-ordered.');
+                return;
+            }
+            clearAlert();
+            openReorderModal(reorderTarget);
+            return;
+        }
+
         const btn = event.target.closest('.order-view-btn');
         if (!btn) {
             return;
@@ -555,8 +771,27 @@
         });
     }
 
+    if (reorderModal) {
+        reorderModal.addEventListener('click', function (event) {
+            if (event.target === reorderModal || event.target.closest('[data-close-modal="completedReorderModal"]')) {
+                closeReorderModal();
+            }
+        });
+    }
+
+    if (reorderConfirmBtn) {
+        reorderConfirmBtn.addEventListener('click', submitReorder);
+    }
+
     document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && detailModal && !detailModal.classList.contains('hidden')) {
+        if (event.key !== 'Escape') {
+            return;
+        }
+        if (reorderModal && !reorderModal.classList.contains('hidden')) {
+            closeReorderModal();
+            return;
+        }
+        if (detailModal && !detailModal.classList.contains('hidden')) {
             closeDetailModal();
         }
     });

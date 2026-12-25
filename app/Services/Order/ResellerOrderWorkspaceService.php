@@ -52,6 +52,7 @@ class ResellerOrderWorkspaceService
     public function __construct(
         private readonly CourierTicketEligibilityService $ticketEligibility,
         private readonly OrderTrackingService $orderTrackingService,
+        private readonly ResellerReorderService $reorderService,
     ) {}
 
     /**
@@ -91,11 +92,14 @@ class ResellerOrderWorkspaceService
     {
         $workspace = $this->resolveWorkspace($workspaceQuery);
         $orders = $this->ordersFor($actor, $workspace);
+        $reorderContext = $workspace === self::WORKSPACE_COMPLETED
+            ? $this->reorderService->actorReorderContext($actor)
+            : null;
 
         return [
             'workspace' => $workspace,
             'orders' => $orders
-                ->map(fn (Order $order) => $this->serialize($order, $workspace, $actor))
+                ->map(fn (Order $order) => $this->serialize($order, $workspace, $actor, $reorderContext))
                 ->values()
                 ->all(),
             'summary' => $this->summary($orders, $workspace),
@@ -254,9 +258,10 @@ class ResellerOrderWorkspaceService
     }
 
     /**
+     * @param  array{can_reorder: bool, restrict_to_cca_id: ?int}|null  $reorderContext
      * @return array<string, mixed>
      */
-    private function serialize(Order $order, string $workspace, User $actor): array
+    private function serialize(Order $order, string $workspace, User $actor, ?array $reorderContext = null): array
     {
         $items = $order->items;
         $courier = $order->shipment?->courier ?? $order->draftCourier;
@@ -322,6 +327,13 @@ class ResellerOrderWorkspaceService
         $row['invoice_number'] = $settlement['invoice_number'];
         $row['completed_at'] = $completedAt?->timezone(config('app.timezone'))->format('d M Y, h:i A');
         $row['completed_date'] = $completedAt?->timezone(config('app.timezone'))->toDateString() ?? '';
+
+        $canReorder = $reorderContext !== null
+            && $this->reorderService->isReorderableFor($order, $reorderContext);
+        $row['can_reorder'] = $canReorder;
+        $row['reorder_url'] = $canReorder
+            ? route('orders.reorder', ['order' => $order->uuid])
+            : null;
 
         return $row;
     }

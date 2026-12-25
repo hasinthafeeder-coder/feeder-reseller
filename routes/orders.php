@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Route;
 | Phase 1.2A — spreadsheet import (upload, validate, create)
 | Phase 1.2B — import / owner CCA assignment (individual, random, pool)
 | Order Search — company-wide lookup across all statuses
+| Re-order — new PENDING order from a delivered / returned order
 |--------------------------------------------------------------------------
 */
 
@@ -135,6 +136,11 @@ Route::prefix('orders')->group(function () {
         ->middleware('permission:orders.update')
         ->where('order', '[A-Za-z0-9-]+')
         ->name('orders.update');
+
+    Route::post('/{order}/reorder', [OrderController::class, 'reorder'])
+        ->middleware('permission:orders.create')
+        ->where('order', '[A-Za-z0-9-]+')
+        ->name('orders.reorder');
 
     Route::post('/{order}/status', [OrderController::class, 'updateStatus'])
         ->middleware('permission:orders.status.update')
