@@ -11,6 +11,7 @@ use App\Http\Requests\Order\BulkOrderIdsRequest;
 use App\Http\Requests\Order\IndexOrderRequest;
 use App\Http\Requests\Order\RandomAssignOrderCcaAllocationsRequest;
 use App\Http\Requests\Order\RandomAssignOrderCcaRequest;
+use App\Http\Requests\Order\SearchOrderRequest;
 use App\Http\Requests\Order\StoreManualOrderRequest;
 use App\Http\Requests\Order\StoreOrderCommentRequest;
 use App\Http\Requests\Order\SubmitOrderBankTransferRequest;
@@ -118,6 +119,18 @@ class OrderController extends Controller
         return $workspace === ''
             || $workspace === 'archived'
             || $workspace === 'archived-orders';
+    }
+
+    public function search(SearchOrderRequest $request): View
+    {
+        $term = $request->searchTerm();
+
+        return view('pages.orders.search', [
+            'searchTerm' => $term,
+            'results' => $term === ''
+                ? null
+                : $this->orderListService->search(Auth::user(), $term),
+        ]);
     }
 
     public function create(): View

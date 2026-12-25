@@ -8,17 +8,21 @@ use Feeder\Core\Enums\OrderPaymentMethod;
 use Feeder\Core\Enums\OrderPaymentReviewStatus;
 use Feeder\Core\Enums\OrderSource;
 use Feeder\Core\Enums\OrderStatus;
+use Feeder\Core\Models\CustomerPhone;
 use Feeder\Core\Models\Order;
 use Feeder\Core\Models\Product;
+use Feeder\Core\Models\Shipment;
 use Feeder\Core\Models\User;
 use Feeder\Core\Services\Order\CallCenterAgentEligibilityService;
 use Feeder\Core\Services\Order\OrderCcaAssignmentService;
 use Feeder\Core\Services\ProductEligibilityService;
 use Feeder\Core\Services\ResellerSupplierAssignmentService;
+use Feeder\Core\Support\CustomerPhoneNormalizer;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use InvalidArgumentException;
 
 class ResellerOrderListService
 {
@@ -26,11 +30,14 @@ class ResellerOrderListService
 
     private const PER_PAGE = 25;
 
+    private const MIN_PHONE_SEARCH_DIGITS = 7;
+
     public function __construct(
         private readonly ResellerSupplierAssignmentService $supplierAssignmentService,
         private readonly CallCenterAgentEligibilityService $ccaEligibilityService,
         private readonly OrderCcaAssignmentService $ccaAssignmentService,
         private readonly ProductEligibilityService $productEligibilityService,
+        private readonly CustomerPhoneNormalizer $phoneNormalizer,
     ) {}
 
     public function paginate(User $actor, Request $request): LengthAwarePaginator
@@ -327,32 +334,11 @@ class ResellerOrderListService
             $address = (string) $order->address->full_address_text;
         }
 
-        $statusValue = strtolower($order->status instanceof OrderStatus
-            ? $order->status->value
-            : (string) $order->status);
-
-        $pendingApproval = $order->relationLoaded('paymentSubmissions')
-            ? $order->paymentSubmissions->contains(function ($submission): bool {
-                $method = $submission->method instanceof OrderPaymentMethod
-                    ? $submission->method
-                    : OrderPaymentMethod::tryFrom((string) $submission->method);
-                $review = $submission->review_status instanceof OrderPaymentReviewStatus
-                    ? $submission->review_status
-                    : OrderPaymentReviewStatus::tryFrom((string) $submission->review_status);
-
-                return $method === OrderPaymentMethod::BANK_TRANSFER
-                    && $review === OrderPaymentReviewStatus::PENDING_REVIEW;
-            })
-            : $order->hasPendingPaymentApproval();
-
-        $statusLabel = $order->status instanceof OrderStatus
-            ? $order->status->label()
-            : (string) $order->status;
-
-        if ($pendingApproval) {
-            $statusLabel = 'Pending Approval';
-            $statusValue = 'pending-approval';
-        }
+        [
+            'status' => $statusValue,
+            'statusLabel' => $statusLabel,
+            'pendingApproval' => $pendingApproval,
+        ] = $this->statusPresentation($order);
 
         return [
             'id' => (int) $order->id,
@@ -398,6 +384,182 @@ class ResellerOrderListService
                 ? ($order->cca_id !== null && (int) $order->cca_id === (int) $actor->id)
                 : true,
         ];
+    }
+
+    /**
+     * Display status for list badges; a pending bank-transfer review overrides the operational status.
+     *
+     * @return array{status: string, statusLabel: string, pendingApproval: bool}
+     */
+    public function statusPresentation(Order $order): array
+    {
+        $statusValue = strtolower($order->status instanceof OrderStatus
+            ? $order->status->value
+            : (string) $order->status);
+
+        $pendingApproval = $order->relationLoaded('paymentSubmissions')
+            ? $order->paymentSubmissions->contains(function ($submission): bool {
+                $method = $submission->method instanceof OrderPaymentMethod
+                    ? $submission->method
+                    : OrderPaymentMethod::tryFrom((string) $submission->method);
+                $review = $submission->review_status instanceof OrderPaymentReviewStatus
+                    ? $submission->review_status
+                    : OrderPaymentReviewStatus::tryFrom((string) $submission->review_status);
+
+                return $method === OrderPaymentMethod::BANK_TRANSFER
+                    && $review === OrderPaymentReviewStatus::PENDING_REVIEW;
+            })
+            : $order->hasPendingPaymentApproval();
+
+        $statusLabel = $order->status instanceof OrderStatus
+            ? $order->status->label()
+            : (string) $order->status;
+
+        if ($pendingApproval) {
+            $statusLabel = 'Pending Approval';
+            $statusValue = 'pending-approval';
+        }
+
+        return [
+            'status' => $statusValue,
+            'statusLabel' => $statusLabel,
+            'pendingApproval' => $pendingApproval,
+        ];
+    }
+
+    /**
+     * Company-wide order lookup across every status (no Call Center workspace restriction).
+     *
+     * The term is matched as an order-number / tracking-number prefix, a customer-name
+     * substring, or a contact number (normalized against the company's market countries).
+     * Results are read-only: write paths keep their own CCA assignment checks.
+     */
+    public function search(User $actor, string $term, int $perPage = self::PER_PAGE): LengthAwarePaginator
+    {
+        $term = trim($term);
+
+        $query = $this->baseQuery($actor);
+        $this->applyOrderSearch($query, $actor, $term);
+
+        return $query
+            ->with([
+                'cca.profile',
+                'shipment.courier',
+                'paymentSubmissions' => fn ($query) => $query->latest('id'),
+            ])
+            ->latest('orders.id')
+            ->paginate(max(1, min(100, $perPage)))
+            ->appends(['q' => $term])
+            ->through(fn (Order $order) => $this->serializeSearchResult($order));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function serializeSearchResult(Order $order): array
+    {
+        $ccaName = null;
+        if ($order->cca !== null) {
+            $ccaName = trim(($order->cca->profile?->first_name ?? '').' '.($order->cca->profile?->last_name ?? ''));
+            if ($ccaName === '') {
+                $ccaName = $order->cca->phone ?? 'CCA #'.$order->cca_id;
+            }
+        }
+
+        return [
+            'uuid' => (string) $order->uuid,
+            'orderNumber' => (string) $order->order_number,
+            'customerName' => (string) $order->customer_name_snapshot,
+            'customerPhone' => (string) $order->primary_phone_snapshot,
+            'secondaryPhone' => (string) ($order->secondary_phone_snapshot ?? ''),
+            ...$this->statusPresentation($order),
+            'ccaName' => $ccaName,
+            'courierName' => $order->shipment?->courier?->name,
+            'trackingId' => $order->shipment?->tracking_number,
+            'createdAt' => $order->created_at,
+            'showUrl' => route('orders.show', $order),
+        ];
+    }
+
+    private function applyOrderSearch(Builder $query, User $actor, string $term): void
+    {
+        if ($term === '') {
+            $query->whereRaw('1 = 0');
+
+            return;
+        }
+
+        $like = $this->escapeLike($term);
+        $phoneCandidates = $this->phoneSearchCandidates($actor, $term);
+
+        $query->where(function (Builder $inner) use ($like, $phoneCandidates): void {
+            $inner->where('orders.order_number', 'like', $like.'%')
+                ->orWhere('orders.legacy_order_number', 'like', $like.'%')
+                ->orWhere('orders.customer_name_snapshot', 'like', '%'.$like.'%')
+                ->orWhereIn(
+                    'orders.id',
+                    Shipment::query()
+                        ->select('order_id')
+                        ->where('tracking_number', 'like', $like.'%')
+                );
+
+            if ($phoneCandidates !== []) {
+                $inner->orWhereIn('orders.primary_phone_snapshot', $phoneCandidates)
+                    ->orWhereIn('orders.secondary_phone_snapshot', $phoneCandidates)
+                    ->orWhereIn(
+                        'orders.customer_id',
+                        CustomerPhone::query()
+                            ->select('customer_id')
+                            ->whereIn('normalized_phone', $phoneCandidates)
+                    );
+            }
+        });
+    }
+
+    /**
+     * Exact phone values to match: the raw input, its digits, and its normalized form
+     * for each country the reseller company sells in. Non-phone input yields none.
+     *
+     * @return list<string>
+     */
+    private function phoneSearchCandidates(User $actor, string $term): array
+    {
+        if (preg_match('/^[\d\s+\-().]+$/', $term) !== 1) {
+            return [];
+        }
+
+        $digits = preg_replace('/\D+/', '', $term) ?? '';
+        if (strlen($digits) < self::MIN_PHONE_SEARCH_DIGITS) {
+            return [];
+        }
+
+        $candidates = [$term, $digits];
+
+        $actor->loadMissing('company');
+        $company = $actor->company;
+        $countries = $company === null
+            ? collect()
+            : $company->allowedMarkets()
+                ->with('country')
+                ->get()
+                ->pluck('country')
+                ->filter()
+                ->unique('id');
+
+        foreach ($countries as $country) {
+            try {
+                $candidates[] = $this->phoneNormalizer->normalize($term, $country);
+            } catch (InvalidArgumentException) {
+                continue;
+            }
+        }
+
+        return array_values(array_unique(array_filter($candidates, static fn (string $value) => $value !== '')));
+    }
+
+    private function escapeLike(string $value): string
+    {
+        return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value);
     }
 
     /**

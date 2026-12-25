@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 | Phase 1D — Order Pool / CCA assignment states
 | Phase 1.2A — spreadsheet import (upload, validate, create)
 | Phase 1.2B — import / owner CCA assignment (individual, random, pool)
+| Order Search — company-wide lookup across all statuses
 |--------------------------------------------------------------------------
 */
 
@@ -114,6 +115,11 @@ Route::prefix('orders')->group(function () {
     Route::get('/filter-products', [OrderController::class, 'filterProducts'])
         ->middleware('permission:orders.view')
         ->name('orders.filter-products');
+
+    // Must stay above /{order}: "search" matches the order route-key pattern.
+    Route::get('/search', [OrderController::class, 'search'])
+        ->middleware('permission:orders.view')
+        ->name('orders.search');
 
     Route::get('/{order}', [OrderController::class, 'show'])
         ->middleware('permission:orders.view')
