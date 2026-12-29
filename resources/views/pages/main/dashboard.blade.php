@@ -559,184 +559,11 @@
             <div class="col-md-6">
                 <div class="row">
                     <div class="col-lg-12">
-                        <div class="card bg-white p-20 rounded-10 border border-white mb-4">
-                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-20">
-                                <h3>Sellers Leaderboard</h3>
-
-                                <div class="dropdown select-dropdown without-border">
-                                    <button class="dropdown-toggle bg-transparent text-secondary fs-15"
-                                        data-bs-toggle="dropdown" aria-expanded="false">
-                                        This Week
-                                    </button>
-
-                                    <ul class="dropdown-menu dropdown-menu-end bg-white border-0 box-shadow rounded-10"
-                                        data-simplebar>
-                                        <li>
-                                            <button class="dropdown-item text-secondary">
-                                                This Day
-                                            </button>
-                                        </li>
-                                        <li>
-                                            <button class="dropdown-item text-secondary">
-                                                This Week
-                                            </button>
-                                        </li>
-                                        <li>
-                                            <button class="dropdown-item text-secondary">
-                                                This Month
-                                            </button>
-                                        </li>
-                                        <li>
-                                            <button class="dropdown-item text-secondary">
-                                                This Year
-                                            </button>
-                                        </li>
-                                    </ul>
-                                </div>
+                        @if (($sellersLeaderboard ?? null) !== null)
+                            <div id="sellersLeaderboardMount" data-url="{{ route('dashboard.sellers-leaderboard') }}">
+                                @include('pages.main.partials.sellers-leaderboard', ['sellersLeaderboard' => $sellersLeaderboard])
                             </div>
-
-                            <div class="default-table-area without-header table-top-sellers">
-                                <div class="table-responsive">
-                                    <table class="table align-middle">
-                                        <tbody>
-                                            <tr>
-                                                <td class="text-body fw-medium">01.</td>
-                                                <td class="ps-0">
-                                                    <div class="d-flex align-items-center text-decoration-none">
-                                                        <div class="flex-shrink-0">
-                                                            <img src="{{ asset('assets/images/user6.jpg') }}"
-                                                                class="rounded-circle" style="width: 50px; height: 50px"
-                                                                alt="user6" />
-                                                        </div>
-                                                        <div class="flex-grow-1 ms-12">
-                                                            <h3 class="fw-normal mb-1">Mark Stjohn
-                                                                <span class="fs-13 text-body">(#76431)</span>
-                                                            </h3>
-                                                            <span class="fs-14 text-body fw-normal">342 Orders</span>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                                <td class="text-end">
-                                                    <h3 class="fs-16 fw-medium text-secondary mb-1">$128,400</h3>
-                                                    <span
-                                                        class="text-success bg-success bg-opacity-10 fs-13 fw-medium d-inline-block default-badge">Return:
-                                                        1.8%</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="text-body fw-medium">02.</td>
-                                                <td class="ps-0">
-                                                    <div class="d-flex align-items-center text-decoration-none">
-                                                        <div class="flex-shrink-0">
-                                                            <img src="{{ asset('assets/images/user7.jpg') }}"
-                                                                class="rounded-circle" style="width: 50px; height: 50px"
-                                                                alt="user7" />
-                                                        </div>
-                                                        <div class="flex-grow-1 ms-12">
-                                                            <h3 class="fw-normal mb-1">Joan Stanley
-                                                                <span class="fs-13 text-body">(#64815)</span>
-                                                            </h3>
-                                                            <span class="fs-14 text-body fw-normal">318 Orders</span>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                                <td class="text-end">
-                                                    <h3 class="fs-16 fw-medium text-secondary mb-1">$117,950</h3>
-                                                    <span
-                                                        class="text-success bg-success bg-opacity-10 fs-13 fw-medium d-inline-block default-badge">Return:
-                                                        2.3%</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="text-body fw-medium">03.</td>
-                                                <td class="ps-0">
-                                                    <div class="d-flex align-items-center text-decoration-none">
-                                                        <div class="flex-shrink-0">
-                                                            <img src="{{ asset('assets/images/user8.jpg') }}"
-                                                                class="rounded-circle" style="width: 50px; height: 50px"
-                                                                alt="user8" />
-                                                        </div>
-                                                        <div class="flex-grow-1 ms-12">
-                                                            <h3 class="fw-normal mb-1">Jacob Bell
-                                                                <span class="fs-13 text-body">(#34581)</span>
-                                                            </h3>
-                                                            <span class="fs-14 text-body fw-normal">286 Orders</span>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                                <td class="text-end">
-                                                    <h3 class="fs-16 fw-medium text-secondary mb-1">$104,720</h3>
-                                                    <span
-                                                        class="text-warning bg-warning bg-opacity-10 fs-13 fw-medium d-inline-block default-badge">Return:
-                                                        3.1%</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="text-body fw-medium">04.</td>
-                                                <td class="ps-0">
-                                                    <div class="d-flex align-items-center text-decoration-none">
-                                                        <div class="flex-shrink-0">
-                                                            <img src="{{ asset('assets/images/user9.jpg') }}"
-                                                                class="rounded-circle" style="width: 50px; height: 50px"
-                                                                alt="user9" />
-                                                        </div>
-                                                        <div class="flex-grow-1 ms-12">
-                                                            <h3 class="fw-normal mb-1">Donald Bryan
-                                                                <span class="fs-13 text-body">(#67941)</span>
-                                                            </h3>
-                                                            <span class="fs-14 text-body fw-normal">264 Orders</span>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                                <td class="text-end">
-                                                    <h3 class="fs-16 fw-medium text-secondary mb-1">$98,460</h3>
-                                                    <span
-                                                        class="text-warning bg-warning bg-opacity-10 fs-13 fw-medium d-inline-block default-badge">Return:
-                                                        3.8%</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="text-body fw-medium">05.</td>
-                                                <td class="ps-0">
-                                                    <div class="d-flex align-items-center text-decoration-none">
-                                                        <div class="flex-shrink-0">
-                                                            <img src="{{ asset('assets/images/user10.jpg') }}"
-                                                                class="rounded-circle" style="width: 50px; height: 50px"
-                                                                alt="user10" />
-                                                        </div>
-                                                        <div class="flex-grow-1 ms-12">
-                                                            <h3 class="fw-normal mb-1">Kristina Blomquist
-                                                                <span class="fs-13 text-body">(#36985)</span>
-                                                            </h3>
-                                                            <span class="fs-14 text-body fw-normal">239 Orders</span>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                                <td class="text-end">
-                                                    <h3 class="fs-16 fw-medium text-secondary mb-1">$90,315</h3>
-                                                    <span
-                                                        class="text-danger bg-danger bg-opacity-10 fs-13 fw-medium d-inline-block default-badge">Return:
-                                                        4.6%</span>
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-
-                                <div class="pt-15">
-                                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 rounded-10"
-                                        style="padding: 12px 14px; background: linear-gradient(90deg, rgba(239, 73, 35, 0.1), rgba(145, 154, 163, 0.14)); border: 1px solid rgba(239, 73, 35, 0.25);">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <i class="ri-award-line fs-20" style="color: #EF4923;"></i>
-                                            <span class="fs-15 fw-medium text-body">You're currently in <span
-                                                    style="color: #EF4923;">34th rank</span> with <span
-                                                    class="text-dark">345</span>
-                                                orders and <span class="text-dark">128700</span> sales.</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -1385,168 +1212,48 @@
             </div>
         </div>
 
-        <div class="row">
-            <div class="col-xxl-12 col-xxxxl-12">
-                <div class="card bg-white rounded-10 border border-white mb-4">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 p-20">
-                        <h3>Couriers</h3>
-
-                        <div class="d-flex align-items-center">
-
-                            <form class="table-src-form position-relative">
-                                <input type="text" class="form-control" placeholder="Search here..." />
-                                <div
-                                    class="src-btn position-absolute top-50 start-0 translate-middle-y bg-transparent p-0 border-0">
-                                    <span class="material-symbols-outlined">search</span>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-
-                    <div class="default-table-area mx-minus-1 table-recent-orders">
-                        <div class="table-responsive">
-                            <table class="table align-middle">
-                                <thead>
-                                    <tr>
-                                        <th scope="col" class="fw-medium text-nowrap">Name</th>
-                                        <th scope="col" class="fw-medium text-nowrap">Dispatch</th>
-                                        <th scope="col" class="fw-medium text-nowrap">Return</th>
-                                        <th scope="col" class="fw-medium text-nowrap">Success Rate</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>
-                                            <a href="javascript:void(0);"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/user1.jpg') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="dhl" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-medium hover-text mb-0 fs-16">DHL Express</h3>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">40</td>
-                                        <td class="text-body">3</td>
-                                        <td class="text-body">85%</td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            <a href="javascript:void(0);"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/user2.jpg') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="fedex" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-medium hover-text mb-0 fs-16">FedEx</h3>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">36</td>
-                                        <td class="text-body">4</td>
-                                        <td class="text-body">86%</td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            <a href="javascript:void(0);"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/user3.jpg') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="ups" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-medium hover-text mb-0 fs-16">UPS</h3>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">33</td>
-                                        <td class="text-body">2</td>
-                                        <td class="text-body">88%</td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            <a href="javascript:void(0);"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/user4.jpg') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="usps" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-medium hover-text mb-0 fs-16">USPS</h3>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">30</td>
-                                        <td class="text-body">3</td>
-                                        <td class="text-body">87%</td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            <a href="javascript:void(0);"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/user5.jpg') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="aramex" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-medium hover-text mb-0 fs-16">Aramex</h3>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">27</td>
-                                        <td class="text-body">1</td>
-                                        <td class="text-body">89%</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <div
-                            class="d-flex justify-content-center justify-content-sm-between align-items-center text-center flex-wrap gap-2 showing-wrap pt-15 p-20">
-                            <span class="fs-15">Showing 1 to 5 of 50 entries</span>
-
-                            <nav class="custom-pagination" aria-label="Page navigation example">
-                                <ul class="pagination mb-0 justify-content-center">
-                                    <li class="page-item">
-                                        <button class="page-link icon" aria-label="Previous">
-                                            <i class="material-symbols-outlined">west</i>
-                                        </button>
-                                    </li>
-                                    <li class="page-item">
-                                        <button class="page-link active">1</button>
-                                    </li>
-                                    <li class="page-item">
-                                        <button class="page-link">2</button>
-                                    </li>
-                                    <li class="page-item">
-                                        <button class="page-link">3</button>
-                                    </li>
-                                    <li class="page-item">
-                                        <button class="page-link icon" aria-label="Next">
-                                            <i class="material-symbols-outlined">east</i>
-                                        </button>
-                                    </li>
-                                </ul>
-                            </nav>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
+        @if (($courierPerformance['reason'] ?? null) !== 'forbidden')
+            @include('pages.main.partials.courier-performance-card', ['courierPerformance' => $courierPerformance])
+        @endif
 
     </div>
 @endsection
 
 @push('scripts')
+    <script>
+        (function () {
+            const mount = document.getElementById('sellersLeaderboardMount');
+            if (!mount) return;
+
+            let selectedPeriod = mount.querySelector('[data-leaderboard-period]').value;
+            let requestSequence = 0;
+            mount.addEventListener('change', async function (event) {
+                if (!event.target.matches('[data-leaderboard-period]')) return;
+
+                const select = event.target;
+                const sequence = ++requestSequence;
+                const url = new URL(mount.dataset.url, window.location.origin);
+                url.searchParams.set('period', select.value);
+                select.disabled = true;
+                try {
+                    const response = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                    if (!response.ok) throw new Error('Leaderboard request failed');
+                    const html = await response.text();
+                    if (sequence !== requestSequence) return;
+                    mount.innerHTML = html;
+                    selectedPeriod = mount.querySelector('[data-leaderboard-period]').value;
+                } catch (error) {
+                    if (sequence !== requestSequence) return;
+                    select.value = selectedPeriod;
+                    const message = mount.querySelector('[data-leaderboard-error]');
+                    message.textContent = 'Could not refresh the leaderboard. Please try again.';
+                    message.hidden = false;
+                } finally {
+                    if (sequence === requestSequence && select.isConnected) select.disabled = false;
+                }
+            });
+        })();
+    </script>
     <script>
         (function () {
             const card = document.getElementById('resellerTotalSalesCard');

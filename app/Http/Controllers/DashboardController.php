@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Services\Dashboard\ResellerDashboardCallCenterOverviewService;
+use App\Services\Dashboard\ResellerDashboardCourierPerformanceService;
 use App\Services\Dashboard\ResellerDashboardIntroducerBonusTargetService;
 use App\Services\Dashboard\ResellerDashboardMyTeamService;
 use App\Services\Dashboard\ResellerDashboardOrdersOverviewService;
+use App\Services\Dashboard\ResellerDashboardSellersLeaderboardService;
 use App\Services\Dashboard\ResellerDashboardTotalSalesService;
 use Feeder\Core\Models\User;
 use Feeder\Core\Services\Meeting\MeetingBannerService;
@@ -26,6 +28,8 @@ class DashboardController extends Controller
         private readonly ResellerDashboardTotalSalesService $totalSales,
         private readonly ResellerDashboardMyTeamService $myTeam,
         private readonly ResellerDashboardIntroducerBonusTargetService $introducerBonusTarget,
+        private readonly ResellerDashboardCourierPerformanceService $courierPerformance,
+        private readonly ResellerDashboardSellersLeaderboardService $sellersLeaderboard,
         private readonly CallCenterAgentEligibilityService $ccaEligibilityService,
     ) {}
 
@@ -103,6 +107,12 @@ class DashboardController extends Controller
                 'market' => ['id' => 0, 'code' => '', 'name' => ''],
                 'period' => ['year' => 0, 'month' => 0, 'timezone' => ''],
             ];
+        $courierPerformanceSummary = $actor instanceof User
+            ? $this->courierPerformance->dashboardSummaryFor($actor)
+            : ['available' => false, 'reason' => 'forbidden'];
+        $sellersLeaderboard = $actor instanceof User && $this->sellersLeaderboard->canView($actor)
+            ? $this->sellersLeaderboard->leaderboardFor($actor)
+            : null;
 
         if (
             $actor instanceof User
@@ -160,6 +170,8 @@ class DashboardController extends Controller
             'totalSalesMarkets' => $totalSalesMarkets,
             'myTeam' => $myTeamSummary,
             'introducerBonusTarget' => $introducerBonusTargetProgress,
+            'courierPerformance' => $courierPerformanceSummary,
+            'sellersLeaderboard' => $sellersLeaderboard,
         ]);
     }
 }

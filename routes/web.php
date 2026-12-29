@@ -4,6 +4,8 @@ use App\Http\Controllers\CallCenter\AgentUiController;
 use App\Http\Controllers\Compliance\MonthlyOrderTargetComplianceController;
 use App\Http\Controllers\CourierTicket\OrderFollowUpController;
 use App\Http\Controllers\Dashboard\CcaDashboardController;
+use App\Http\Controllers\Dashboard\CourierPerformanceController;
+use App\Http\Controllers\Dashboard\SellersLeaderboardController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DashboardTotalSalesController;
 use App\Http\Controllers\Finance\FinancialOverviewController;
@@ -32,6 +34,12 @@ Route::middleware(['auth', 'reseller.account.accessible'])->group(function () {
     Route::get('/call-center/dashboard', CcaDashboardController::class)->name('cca.dashboard');
     Route::get('/main/dashboard/total-sales', DashboardTotalSalesController::class)
         ->name('dashboard.total-sales');
+    Route::get('/main/dashboard/sellers-leaderboard', SellersLeaderboardController::class)
+        ->middleware('permission:dashboard.view')
+        ->name('dashboard.sellers-leaderboard');
+    Route::get('/main/dashboard/courier-performance', CourierPerformanceController::class)
+        ->middleware('permission:dashboard.view')
+        ->name('dashboard.courier-performance');
 
     Route::prefix('notifications')
         ->name('notifications.')
