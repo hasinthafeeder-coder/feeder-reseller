@@ -57,8 +57,8 @@ class ResellerCompletedOrdersUiTest extends TestCase
             ->assertSee('Settlement Pending')
             ->assertSee('Settled')
             ->assertSee('Reseller settlement for delivered and returned orders.')
-            ->assertSee('Completed Orders contains the recent completed-order window.')
-            ->assertSee('Older completed/settled history will appear under Archived Orders.')
+            ->assertDontSee('Completed Orders contains the recent completed-order window.')
+            ->assertDontSee('Older completed/settled history will appear under Archived Orders.')
             ->assertSee('All Couriers')
             ->assertSee('Date From')
             ->assertSee('Date To')
@@ -80,11 +80,11 @@ class ResellerCompletedOrdersUiTest extends TestCase
             ->assertSee('do not mean every return creates a financial loss.')
             ->assertSee('Settlement/Adjustment')
             ->assertSee('No courier payment for returned orders')
-            ->assertSee('>PLUS<', false)
-            ->assertSee('>MINUS<', false)
+            ->assertDontSee('>PLUS<', false)
+            ->assertDontSee('>MINUS<', false)
             ->assertDontSee('UI architecture preview')
             ->assertDontSee('Expired Orders')
-            ->assertSee('Archived Orders')
+            ->assertDontSee('Archived Orders')
             ->assertDontSee('Mark Paid')
             ->assertDontSee('Settle Payment')
             ->assertDontSee('Mark Delivered')
@@ -123,12 +123,12 @@ class ResellerCompletedOrdersUiTest extends TestCase
         $this->assertStringContainsString('is-settlement-adjustment', $markup);
         $this->assertStringContainsString('Settlement/Adjustment', $markup);
         $this->assertStringContainsString('No courier payment for returned orders', $markup);
-        $this->assertStringContainsString('Completed Orders contains the recent completed-order window.', $markup);
-        $this->assertStringContainsString('Older completed/settled history will appear under Archived Orders.', $markup);
-        $this->assertStringContainsString('Archived Orders', $markup);
+        $this->assertStringNotContainsString('Completed Orders contains the recent completed-order window.', $markup);
+        $this->assertStringNotContainsString('Older completed/settled history will appear under Archived Orders.', $markup);
+        $this->assertStringNotContainsString('Archived Orders', $markup);
         $this->assertStringContainsString('order-view-btn', $markup);
-        $this->assertStringContainsString('>PLUS<', $markup);
-        $this->assertStringContainsString('>MINUS<', $markup);
+        $this->assertStringNotContainsString('>PLUS<', $markup);
+        $this->assertStringNotContainsString('>MINUS<', $markup);
 
         $this->assertStringNotContainsString('Payment Pending', $markup);
         $this->assertStringNotContainsString('Payment Received', $markup);

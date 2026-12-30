@@ -621,4 +621,65 @@
             gap: 0.5rem;
             flex-wrap: wrap;
         }
+
+        [data-theme="dark"] .order-create-prototype [data-section="items"] #afterHoursPanel.alert-info {
+            background: rgba(13, 202, 240, 0.12);
+            border-color: rgba(13, 202, 240, 0.28);
+            color: #9eeaf9;
+        }
+
+        [data-theme="dark"] .order-create-prototype [data-section="items"] #afterHoursPanel.alert-warning {
+            background: rgba(255, 193, 7, 0.12);
+            border-color: rgba(255, 193, 7, 0.32);
+            color: #ffda6a;
+        }
+
+        [data-theme="dark"] .order-create-prototype .order-line-row {
+            border-color: rgba(255, 255, 255, 0.09);
+            background: #131920;
+        }
+
+        [data-theme="dark"] .order-create-prototype .order-line-row .line-field-label,
+        [data-theme="dark"] .order-create-prototype .order-line-row .line-meta {
+            color: #94a3b8;
+        }
+
+        [data-theme="dark"] .order-create-prototype .order-line-row .line-meta {
+            border-top-color: rgba(255, 255, 255, 0.09);
+        }
+
+        [data-theme="dark"] .order-create-prototype .order-line-row .line-meta-item strong {
+            color: #e2e8f0;
+        }
+
+        [data-theme="dark"] .order-create-prototype .order-line-row .remove-line-btn {
+            --bs-btn-color: #e2e8f0;
+            --bs-btn-bg: #1b232d;
+            --bs-btn-border-color: rgba(255, 255, 255, 0.16);
+            --bs-btn-hover-color: #ffffff;
+            --bs-btn-hover-bg: #28333f;
+            --bs-btn-hover-border-color: rgba(255, 255, 255, 0.24);
+            --bs-btn-active-color: #ffffff;
+            --bs-btn-active-bg: #28333f;
+            --bs-btn-active-border-color: rgba(255, 255, 255, 0.24);
+        }
+
+        [data-theme="dark"] .order-create-prototype .product-search-results {
+            background: #1b232d;
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        [data-theme="dark"] .order-create-prototype .product-search-option {
+            color: #e2e8f0;
+        }
+
+        [data-theme="dark"] .order-create-prototype .product-search-option:hover,
+        [data-theme="dark"] .order-create-prototype .product-search-option:focus {
+            background: rgba(239, 73, 35, 0.14);
+        }
+
+        [data-theme="dark"] .order-create-prototype .product-search-empty {
+            color: #94a3b8;
+        }
 </style>

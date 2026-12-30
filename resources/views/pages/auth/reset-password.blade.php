@@ -13,8 +13,12 @@
     <link rel="stylesheet" href="{{ asset('assets/css/swiper-bundle.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/jsvectormap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/feeder-theme.css') }}">
 
-    <title>FEEDER - Reset Password</title>
+    @include('feeder::branding.head', [
+        'portalName' => \Feeder\Core\Support\Branding\PortalBrand::RESELLER,
+        'pageTitle' => 'Reset Password',
+    ])
 </head>
 
 

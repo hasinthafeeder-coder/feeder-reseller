@@ -9,7 +9,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Print · {{ $invoice->invoice_number }}</title>
+    <title>{{ \Feeder\Core\Support\Branding\DocumentTitle::make('Print · '.$invoice->invoice_number, \Feeder\Core\Support\Branding\PortalBrand::RESELLER) }}</title>
     <style>
         body {
             font-family: Georgia, "Times New Roman", serif;

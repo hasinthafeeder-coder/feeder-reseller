@@ -69,23 +69,6 @@
 
     <div id="archivedOrdersAlertHost" class="alert d-none" role="status"></div>
 
-    <div class="alert alert-light border mb-3" role="note">
-        <div class="d-flex align-items-start gap-2">
-            <span class="material-symbols-outlined text-primary mt-1" style="font-size: 20px;" aria-hidden="true">info</span>
-            <div>
-                <div class="fw-semibold fs-14 mb-1">Completed-order archive</div>
-                <p class="fs-13 text-body mb-2">
-                    Completed Orders contains the recent completed-order window.
-                    Archived Orders contains older completed/settled history.
-                </p>
-                <p class="fs-13 text-body mb-0">
-                    Archived records are historical/read-only.
-                    No operational order actions are available here.
-                </p>
-            </div>
-        </div>
-    </div>
-
     <div class="ongoing-summary-cards" role="group" aria-label="Archived orders summary">
         <button type="button" class="ongoing-summary-card" data-summary-filter="delivered" aria-pressed="false">
             <div class="summary-label">Delivered</div>

@@ -138,7 +138,7 @@
                             </ul>
                         </div>
                     </div>
-                    <div class="card bg-white rounded-10 border-0"
+                    <div class="card bg-white rounded-10 border-0 call-center-overview-metrics"
                         style="box-shadow: 0px 0px 10px 3px rgba(195, 195, 195, 0.5);">
                         <div class="row g-0">
                             @foreach ([

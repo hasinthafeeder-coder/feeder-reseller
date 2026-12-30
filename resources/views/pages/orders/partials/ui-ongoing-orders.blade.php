@@ -56,19 +56,6 @@
         </ol>
     </nav>
 
-    <div class="alert alert-light border mb-3" role="note">
-        <div class="d-flex align-items-start gap-2">
-            <span class="material-symbols-outlined text-primary mt-1" style="font-size: 20px;" aria-hidden="true">info</span>
-            <div>
-                <div class="fw-semibold fs-14 mb-1">Fulfillment tracking</div>
-                <p class="fs-13 text-body mb-0">
-                    Ongoing Orders shows only PRINT, PRINTED, PACKING, and DISPATCHED.
-                    Call Center and Completed Orders handle pre-print and post-delivery workflows separately.
-                </p>
-            </div>
-        </div>
-    </div>
-
     <div id="ongoingOrdersAlertHost" class="alert d-none" role="status"></div>
 
     <div class="ongoing-summary-cards" role="group" aria-label="Fulfillment status summary">

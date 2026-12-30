@@ -39,11 +39,11 @@
             font-weight: 650;
             text-transform: uppercase;
             letter-spacing: 0.03em;
-            color: #475569;
+            color: var(--feeder-table-header-color, #334155);
             white-space: nowrap;
-            border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+            border-bottom: 1px solid var(--feeder-table-header-border, rgba(239, 73, 35, 0.16));
             padding: 0.7rem 0.65rem;
-            background-color: #fde5e0;
+            background-color: var(--feeder-table-header-bg, #fde5e0);
         }
 
         .orders-list-prototype .orders-table tbody td {

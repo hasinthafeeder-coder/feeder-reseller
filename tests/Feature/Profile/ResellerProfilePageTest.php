@@ -7,9 +7,12 @@ use Feeder\Core\Enums\PortalCode;
 use Feeder\Core\Enums\UserStatus;
 use Feeder\Core\Enums\UserType;
 use Feeder\Core\Models\Company;
+use Feeder\Core\Models\Permission;
 use Feeder\Core\Models\Portal;
 use Feeder\Core\Models\Role;
 use Feeder\Core\Models\User;
+use Feeder\Core\Models\UserProfile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Tests\Support\UsesMysqlTestDatabase;
@@ -19,7 +22,11 @@ class ResellerProfilePageTest extends TestCase
 {
     use UsesMysqlTestDatabase;
 
+    private Portal $resellerPortal;
+
     private Role $ownerRole;
+
+    private Role $agentRole;
 
     protected function setUp(): void
     {
@@ -28,42 +35,7 @@ class ResellerProfilePageTest extends TestCase
         $this->setUpMysqlTestDatabase();
         config(['cache.default' => 'array']);
 
-        $this->ownerRole = $this->resellerRole('owner');
-    }
-
-    protected function tearDown(): void
-    {
-        $this->tearDownMysqlTestDatabase();
-
-        parent::tearDown();
-    }
-
-    public function test_authenticated_reseller_can_open_my_profile_page(): void
-    {
-        $owner = $this->createOwner();
-
-        $response = $this->withoutVite()
-            ->actingAs($owner)
-            ->get(route('profile.edit'));
-
-        $response->assertOk();
-        $response->assertSee('Profile Information');
-        $response->assertSee($owner->email);
-        $response->assertSee(route('profile.update'));
-        $response->assertSee(route('profile.destroy'));
-        $response->assertDontSee('send-verification');
-        $response->assertDontSee('Your email address is unverified.');
-    }
-
-    public function test_guest_is_redirected_from_my_profile_page_to_login(): void
-    {
-        $this->get(route('profile.edit'))
-            ->assertRedirect(route('login'));
-    }
-
-    private function createOwner(): User
-    {
-        $portal = Portal::query()->firstOrCreate(
+        $this->resellerPortal = Portal::query()->firstOrCreate(
             ['code' => PortalCode::RESELLER->value],
             [
                 'uuid' => (string) Str::uuid(),
@@ -74,13 +46,86 @@ class ResellerProfilePageTest extends TestCase
             ]
         );
 
+        $this->ownerRole = $this->resellerRole('owner');
+        $this->agentRole = $this->resellerRole('call-center-agent');
+    }
+
+    protected function tearDown(): void
+    {
+        $this->tearDownMysqlTestDatabase();
+
+        parent::tearDown();
+    }
+
+    public function test_authenticated_reseller_can_open_portal_my_profile_page(): void
+    {
+        $owner = $this->createOwner('Alpha Profile Co', 'Hasintha', 'Perera');
+        $this->grantDirectPermissions($owner, ['dashboard.view']);
+
+        $response = $this->actingAs($owner->fresh(['company', 'profile', 'role.portal']))
+            ->get(route('profile.edit'));
+
+        $response->assertOk();
+        $response->assertSee('My Profile');
+        $response->assertSee('Hasintha Perera');
+        $response->assertSee('Alpha Profile Co');
+        $response->assertSee($owner->email);
+        $response->assertSee('Orders Overview');
+        $response->assertSee('Call Center Overview');
+        $response->assertSee('Team & Sales', false);
+        $response->assertSee('Financial Overview');
+        $response->assertDontSee('Update your account\'s profile information and email address.');
+        $response->assertDontSee('Delete Account');
+        $response->assertDontSee('Once your account is deleted');
+        $response->assertDontSee('send-verification');
+    }
+
+    public function test_my_profile_does_not_show_another_company(): void
+    {
+        $owner = $this->createOwner('Visible Reseller Co', 'Visible', 'Owner');
+        $this->createOwner('Hidden Reseller Co', 'Hidden', 'Owner');
+        $this->grantDirectPermissions($owner, ['dashboard.view']);
+
+        $response = $this->actingAs($owner->fresh(['company', 'profile', 'role.portal']))
+            ->get(route('profile.edit'));
+
+        $response->assertOk();
+        $response->assertSee('Visible Reseller Co');
+        $response->assertDontSee('Hidden Reseller Co');
+    }
+
+    public function test_call_center_agent_sees_own_profile_statistics(): void
+    {
+        $owner = $this->createOwner('Agent Parent Co', 'Parent', 'Owner');
+        $agent = $this->createAgent($owner->company_id, 'Sachini', 'Agent');
+
+        $response = $this->actingAs($agent->fresh(['company', 'profile', 'role.portal']))
+            ->get(route('profile.edit'));
+
+        $response->assertOk();
+        $response->assertSee('Sachini Agent');
+        $response->assertSee('Agent Parent Co');
+        $response->assertSee('Call Center Statistics');
+        $response->assertDontSee('Team & Sales', false);
+        $response->assertDontSee('Financial Overview');
+        $response->assertDontSee('Delete Account');
+    }
+
+    public function test_guest_is_redirected_from_my_profile_page_to_login(): void
+    {
+        $this->get(route('profile.edit'))
+            ->assertRedirect(route('login'));
+    }
+
+    private function createOwner(string $companyName, string $firstName, string $lastName): User
+    {
         $suffix = Str::lower(Str::random(6));
         $phone = '070'.random_int(1000000, 9999999);
 
         $company = Company::query()->create([
             'uuid' => (string) Str::uuid(),
-            'portal_id' => $portal->id,
-            'name' => 'Reseller '.$suffix,
+            'portal_id' => $this->resellerPortal->id,
+            'name' => $companyName,
             'email' => 'company-'.$suffix.'@feeder.local',
             'phone' => $phone,
             'registration_number' => 'REG-'.$suffix,
@@ -100,9 +145,44 @@ class ResellerProfilePageTest extends TestCase
             'is_master_reseller' => false,
         ]);
 
+        UserProfile::query()->create([
+            'uuid' => (string) Str::uuid(),
+            'user_id' => $owner->id,
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+        ]);
+
         $company->forceFill(['owner_user_id' => $owner->id])->save();
 
-        return $owner->fresh(['company', 'role.portal']);
+        return $owner->fresh(['company', 'profile', 'role.portal']);
+    }
+
+    private function createAgent(int|string $companyId, string $firstName, string $lastName): User
+    {
+        $phone = '077'.random_int(1000000, 9999999);
+
+        $agent = User::query()->create([
+            'uuid' => (string) Str::uuid(),
+            'company_id' => (int) $companyId,
+            'role_id' => $this->agentRole->id,
+            'email' => $phone.'@reseller.local',
+            'phone' => $phone,
+            'password' => Hash::make('password'),
+            'user_type' => UserType::EMPLOYEE->value,
+            'status' => UserStatus::ACTIVE->value,
+            'phone_verified_at' => now(),
+            'is_master_reseller' => false,
+        ]);
+
+        UserProfile::query()->create([
+            'uuid' => (string) Str::uuid(),
+            'user_id' => $agent->id,
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'agent_commission_per_order' => '10.00',
+        ]);
+
+        return $agent->fresh(['company', 'profile', 'role.portal']);
     }
 
     private function resellerRole(string $slug): Role
@@ -116,5 +196,29 @@ class ResellerProfilePageTest extends TestCase
         $this->assertNotNull($role, "Missing RESELLER role: {$slug}");
 
         return $role;
+    }
+
+    /**
+     * @param  list<string>  $slugs
+     */
+    private function grantDirectPermissions(User $user, array $slugs): void
+    {
+        foreach ($slugs as $slug) {
+            $permission = Permission::query()->firstOrCreate(
+                ['portal_id' => $this->resellerPortal->id, 'slug' => $slug],
+                [
+                    'uuid' => (string) Str::uuid(),
+                    'module' => 'Reseller',
+                    'group' => 'General',
+                    'name' => $slug,
+                    'sort_order' => 1,
+                ]
+            );
+
+            DB::table('user_permissions')->updateOrInsert(
+                ['user_id' => $user->id, 'permission_id' => $permission->id],
+                ['allowed' => true, 'created_at' => now(), 'updated_at' => now()]
+            );
+        }
     }
 }

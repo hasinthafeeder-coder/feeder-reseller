@@ -3,7 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Download meeting QR</title>
+    @include('feeder::branding.head', [
+        'portalName' => \Feeder\Core\Support\Branding\PortalBrand::RESELLER,
+        'pageTitle' => 'Download Meeting QR',
+    ])
     <style>
         body {
             margin: 0;

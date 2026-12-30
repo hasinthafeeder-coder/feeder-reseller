@@ -15,28 +15,18 @@
     <link rel="stylesheet" href="{{ asset('assets/css/swiper-bundle.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/jsvectormap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/feeder-theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/feeder-branding.css') }}">
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="assets/images/favicon.png">
-
-    <!-- Title -->
-    <title>Feeder | Reseller</title>
+    @include('feeder::branding.head', [
+        'portalName' => \Feeder\Core\Support\Branding\PortalBrand::RESELLER,
+        'pageTitle' => 'Sign In',
+    ])
 </head>
 
 <body class="bg-body-bg">
-
-    <!-- Start Preloader Area -->
-    <div class="preloader" id="preloader">
-        <div class="preloader">
-            <div class="waviy position-relative">
-                <span class="d-inline-block">F</span>
-                <span class="d-inline-block">I</span>
-                <span class="d-inline-block">L</span>
-                <span class="d-inline-block">A</span>
-            </div>
-        </div>
-    </div>
-    <!-- End Preloader Area -->
+    @include('feeder::branding.theme-boot')
+    @include('feeder::branding.preloader')
 
     <div class="container-fluid">
         <div class="main-content d-flex flex-column p-0">
@@ -128,6 +118,7 @@
     <script src="{{ asset('assets/js/custom/echarts.js') }}"></script>
     <script src="{{ asset('assets/js/custom/maps.js') }}"></script>
     <script src="{{ asset('assets/js/custom/custom.js') }}"></script>
+    @include('feeder::branding.scripts')
 </body>
 
 </html>

@@ -64,7 +64,7 @@
 @endphp
 
 @section('content')
-    <div class="main-content-container overflow-hidden">
+    <div class="main-content-container overflow-hidden reseller-product-details">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 mt-1">
             <h3 class="mb-0">Product Details</h3>
 
@@ -614,6 +614,72 @@
                 width: 72px;
                 height: 72px;
             }
+        }
+
+        [data-theme="dark"] .reseller-product-details .bg-light-subtle {
+            background-color: #131920 !important;
+        }
+
+        [data-theme="dark"] .reseller-product-details .bg-white {
+            background-color: #1b232d !important;
+        }
+
+        [data-theme="dark"] .reseller-product-details .badge.bg-light {
+            background-color: #131920 !important;
+            color: #e2e8f0 !important;
+            border-color: rgba(255, 255, 255, 0.12) !important;
+        }
+
+        [data-theme="dark"] .reseller-product-details .bg-success-subtle {
+            background-color: rgba(25, 135, 84, 0.22) !important;
+            color: #75d9a3 !important;
+            border-color: rgba(46, 212, 126, 0.28) !important;
+        }
+
+        [data-theme="dark"] .reseller-product-details .bg-warning-subtle {
+            background-color: rgba(255, 178, 100, 0.18) !important;
+            color: #ffb264 !important;
+            border-color: rgba(255, 178, 100, 0.28) !important;
+        }
+
+        [data-theme="dark"] .reseller-product-details .bg-danger-subtle {
+            background-color: rgba(220, 53, 69, 0.2) !important;
+            color: #f1aeb5 !important;
+            border-color: rgba(220, 53, 69, 0.32) !important;
+        }
+
+        [data-theme="dark"] .reseller-product-details .text-muted {
+            color: #94a3b8 !important;
+        }
+
+        [data-theme="dark"] .reseller-product-details .fw-medium,
+        [data-theme="dark"] .reseller-product-details .fw-bold {
+            color: #e2e8f0;
+        }
+
+        [data-theme="dark"] .reseller-product-details .product-gallery-thumbs .nav-link {
+            background: transparent;
+        }
+
+        [data-theme="dark"] .reseller-product-details .product-gallery-thumbs .nav-link.active img {
+            outline: 2px solid #ef4923;
+            outline-offset: 1px;
+        }
+
+        [data-theme="dark"] .reseller-product-details .form-check-label {
+            color: #e2e8f0;
+        }
+
+        [data-theme="dark"] .reseller-product-details .nav-tabs-separator .nav-link {
+            border-color: rgba(255, 255, 255, 0.12);
+            color: #94a3b8;
+            background: #131920;
+        }
+
+        [data-theme="dark"] .reseller-product-details .nav-tabs-separator .nav-link.active {
+            background: #1b232d;
+            color: #f8fafc;
+            border-color: rgba(255, 255, 255, 0.12);
         }
     </style>
 @endsection

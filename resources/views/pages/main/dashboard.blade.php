@@ -2,6 +2,7 @@
 
 @php
     $dashboardBanners = $dashboardBanners ?? ($notificationBanners ?? collect());
+    $newArrivals = $newArrivals ?? null;
 @endphp
 
 @section('content')
@@ -461,7 +462,7 @@
                             <div class="d-flex">
                                 <div class="flex-grow-1">
                                     <h3 class="mb-10">Total Sales Amount</h3>
-                                    <h2 class="fs-26 fw-medium mb-0 lh-1">84,127</h2>
+                                    <h2 class="fs-26 fw-medium mb-0 lh-1">{{ $salesSummary['cod'] }}</h2>
                                 </div>
                                 <div class="flex-shrink-0 ms-3">
                                     <div class="text-center rounded-circle d-block"
@@ -473,23 +474,24 @@
                             </div>
                             <div class="d-flex justify-content-between align-items-center" style="margin-top: 21px">
                                 <p class="mb-0 fs-14">
-                                    Total sales decreased by 1.25%
+                                    Company Earnings: {{ $salesSummary['company_earnings'] }}
                                 </p>
-                                <span
-                                    class="d-flex align-content-center gap-1 bg-danger bg-opacity-10 border border-danger"
-                                    style="padding: 3px 5px">
-                                    <i class="material-symbols-outlined fs-14 text-danger">trending_down</i>
-                                    <span class="lh-1 fs-14 text-danger">1.25%</span>
-                                </span>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-6 col-lg-12">
+                        @php
+                            $introducerBonusSummary = $introducerBonus ?? [
+                                'amount' => 'Unavailable',
+                                'orders' => null,
+                                'notice' => 'Introducer bonus information is unavailable.',
+                            ];
+                        @endphp
                         <div class="card bg-white p-20 rounded-10 border border-white mb-4">
                             <div class="d-flex">
                                 <div class="flex-grow-1">
                                     <h3 class="mb-10">Ongoing Introducer Bonus</h3>
-                                    <h2 class="fs-26 fw-medium mb-0 lh-1">20,705</h2>
+                                    <h2 class="fs-26 fw-medium mb-0 lh-1">{{ $introducerBonusSummary['amount'] }}</h2>
                                 </div>
                                 <div class="flex-shrink-0 ms-3">
                                     <div class="text-center rounded-circle d-block"
@@ -500,15 +502,16 @@
                             </div>
                             <div class="d-flex justify-content-between align-items-center" style="margin-top: 21px">
                                 <p class="mb-0 fs-15">
-                                    475 Orders
+                                    {{ $introducerBonusSummary['orders'] === null ? 'Orders unavailable' : number_format($introducerBonusSummary['orders']) . ($introducerBonusSummary['orders'] === 1 ? ' Order' : ' Orders') }}
                                 </p>
                                 <span
                                     class="d-flex align-content-center gap-1 bg-primary bg-opacity-10 border border-primary"
-                                    style="padding: 3px 5px">
-                                    <i class="material-symbols-outlined fs-14 text-primary">trending_up</i>
-                                    <span class="lh-1 fs-14 text-primary">4.75%</span>
+                                    style="padding: 3px 5px"
+                                    aria-label="Percentage unavailable" title="Percentage unavailable">
+                                    <span class="lh-1 fs-14 text-primary">—</span>
                                 </span>
                             </div>
+                            <p class="mb-0 fs-13 text-secondary mt-2">{{ $introducerBonusSummary['notice'] }}</p>
                         </div>
                     </div>
                 </div>
@@ -578,45 +581,42 @@
                                     class="d-flex align-content-center gap-1 bg-success bg-opacity-10 border border-success"
                                     style="padding: 3px 5px">
                                     <i class="material-symbols-outlined fs-14 text-success">trending_up</i>
-                                    <span class="lh-1 fs-14 text-success">2.75%</span>
+                                    <span class="lh-1 fs-14 text-success">Last 30 days</span>
                                 </span>
                             </div>
                             <div class="d-flex">
-                                <h2 class="lh-1 fs-33 fw-medium"> 12</h2>
+                                <h2 class="lh-1 fs-33 fw-medium">{{ $newArrivals === null ? '—' : number_format($newArrivals['count']) }}</h2>
                             </div>
                             <div style="margin-top: 35px">
                                 <ul class="p-0 mb-0 list-unstyled d-flex last-child-none global-right-list">
-                                    <li style="margin-right: -20px">
-                                        <img src="{{ asset('assets/images/user12.jpg') }}"
-                                            class="border border-3 border-white rounded-circle"
-                                            style="width: 65px; height: 65px" alt="user12" />
-                                    </li>
-                                    <li style="margin-right: -20px">
-                                        <img src="{{ asset('assets/images/user13.jpg') }}"
-                                            class="border border-3 border-white rounded-circle"
-                                            style="width: 65px; height: 65px" alt="user13" />
-                                    </li>
-                                    <li style="margin-right: -20px">
-                                        <img src="{{ asset('assets/images/user14.jpg') }}"
-                                            class="border border-3 border-white rounded-circle"
-                                            style="width: 65px; height: 65px" alt="user14" />
-                                    </li>
-                                    <li style="margin-right: -20px">
-                                        <img src="{{ asset('assets/images/user15.jpg') }}"
-                                            class="border border-3 border-white rounded-circle"
-                                            style="width: 65px; height: 65px" alt="user15" />
-                                    </li>
-                                    <li style="margin-right: -20px">
-                                        <img src="{{ asset('assets/images/user16.jpg') }}"
-                                            class="border border-3 border-white rounded-circle"
-                                            style="width: 65px; height: 65px" alt="user16" />
-                                    </li>
-                                    <li class="border border-3 border-white rounded-circle bg-primary text-center"
-                                        style="margin-right: -20px;width: 60px;height: 60px;line-height: 49px; ">
-                                        <span class="text-white fs-16 fw-medium">27</span>
-                                    </li>
+                                    @foreach ($newArrivals['products'] ?? [] as $product)
+                                        @php
+                                            $imageUuid = $product->primaryImage()?->file_uuid;
+                                            $fallbackImage = asset('assets/images/product6.png');
+                                        @endphp
+                                        <li style="margin-right: -20px">
+                                            <a href="{{ route('products.show', $product) }}" title="{{ $product->name }}">
+                                                <img src="{{ $imageUuid ? route('files.thumbnail', ['uuid' => $imageUuid, 'size' => 'md']) : $fallbackImage }}"
+                                                    class="border border-3 border-white rounded-circle"
+                                                    style="width: 65px; height: 65px" alt="{{ $product->name }}"
+                                                    onerror="this.onerror=null;this.src={{ Illuminate\Support\Js::from($fallbackImage) }}" />
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                    @if ($newArrivals !== null && $newArrivals['count'] > $newArrivals['products']->count())
+                                        <li class="border border-3 border-white rounded-circle bg-primary text-center"
+                                            style="margin-right: -20px;width: 60px;height: 60px;line-height: 49px; ">
+                                            <span class="text-white fs-16 fw-medium">+{{ $newArrivals['count'] - $newArrivals['products']->count() }}</span>
+                                        </li>
+                                    @endif
                                 </ul>
-                                <a href="/"><span class="fs-16 text-body d-block mt-2 mb-10">Check now</span></a>
+                                @if ($newArrivals === null)
+                                    <span class="fs-16 text-body d-block mt-2 mb-10">Product access unavailable</span>
+                                @elseif ($newArrivals['count'] === 0)
+                                    <span class="fs-16 text-body d-block mt-2 mb-10">No new arrivals in the last 30 days</span>
+                                @else
+                                    <a href="{{ route('products.index') }}"><span class="fs-16 text-body d-block mt-2 mb-10">Check now</span></a>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -629,45 +629,15 @@
                                     class="d-flex align-content-center gap-1 bg-success bg-opacity-10 border border-success"
                                     style="padding: 3px 5px">
                                     <i class="material-symbols-outlined fs-14 text-success">trending_up</i>
-                                    <span class="lh-1 fs-14 text-success">2.75%</span>
+                                    <span class="lh-1 fs-14 text-success">Last 30 days</span>
                                 </span>
                             </div>
                             <div class="d-flex">
-                                <h2 class="lh-1 fs-33 fw-medium"> 12</h2>
+                                <h2 class="lh-1 fs-33 fw-medium">—</h2>
                             </div>
                             <div style="margin-top: 35px">
-                                <ul class="p-0 mb-0 list-unstyled d-flex last-child-none global-right-list">
-                                    <li style="margin-right: -20px">
-                                        <img src="{{ asset('assets/images/user12.jpg') }}"
-                                            class="border border-3 border-white rounded-circle"
-                                            style="width: 65px; height: 65px" alt="user12" />
-                                    </li>
-                                    <li style="margin-right: -20px">
-                                        <img src="{{ asset('assets/images/user13.jpg') }}"
-                                            class="border border-3 border-white rounded-circle"
-                                            style="width: 65px; height: 65px" alt="user13" />
-                                    </li>
-                                    <li style="margin-right: -20px">
-                                        <img src="{{ asset('assets/images/user14.jpg') }}"
-                                            class="border border-3 border-white rounded-circle"
-                                            style="width: 65px; height: 65px" alt="user14" />
-                                    </li>
-                                    <li style="margin-right: -20px">
-                                        <img src="{{ asset('assets/images/user15.jpg') }}"
-                                            class="border border-3 border-white rounded-circle"
-                                            style="width: 65px; height: 65px" alt="user15" />
-                                    </li>
-                                    <li style="margin-right: -20px">
-                                        <img src="{{ asset('assets/images/user16.jpg') }}"
-                                            class="border border-3 border-white rounded-circle"
-                                            style="width: 65px; height: 65px" alt="user16" />
-                                    </li>
-                                    <li class="border border-3 border-white rounded-circle bg-primary text-center"
-                                        style="margin-right: -20px;width: 60px;height: 60px;line-height: 49px; ">
-                                        <span class="text-white fs-16 fw-medium">27</span>
-                                    </li>
-                                </ul>
-                                <a href="/"><span class="fs-16 text-body d-block mt-2 mb-10">Check now</span></a>
+                                <ul class="p-0 mb-0 list-unstyled d-flex last-child-none global-right-list"></ul>
+                                <span class="fs-16 text-body d-block mt-2 mb-10">Stock update history unavailable</span>
                             </div>
                         </div>
                     </div>
@@ -853,13 +823,17 @@
         </script>
         {{-- End My team card --}}
 
+        @php
+            $topProducts = $topProducts ?? ['products' => null, 'message' => 'Top selling products are unavailable.'];
+        @endphp
         <div class="row">
             <div class="col-xxl-12 col-xxxl-12">
-                <div class="card bg-white p-20 rounded-10 border border-white mb-4">
+                <div id="top-selling-products" class="card bg-white p-20 rounded-10 border border-white mb-4">
                     <div class="d-flex justify-content-between align-items-center flex-wrap flex-md-nowrap gap-3 mb-20">
                         <h3 class="text-nowrap">Top Selling Products</h3>
 
-                        <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2 justify-content-start justify-content-md-end top-products-filter-controls"
+                        <form method="get" action="{{ url()->current() }}#top-selling-products"
+                            class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2 justify-content-start justify-content-md-end top-products-filter-controls"
                             style="width: 100%; flex: 1 1 auto;">
                             <style>
                                 @media (max-width: 767px) {
@@ -878,20 +852,23 @@
                                     }
                                 }
                             </style>
-                            <form class="table-src-form position-relative">
-
-                            </form>
-                            <input type="text" class="form-control form-control-sm"
+                            @foreach (request()->except(['top_search', 'top_start', 'top_end', 'top_page']) as $key => $value)
+                                @if (is_scalar($value))
+                                    <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                                @endif
+                            @endforeach
+                            <input type="text" name="top_search" value="{{ $topProductFilters['top_search'] ?? '' }}"
+                                class="form-control form-control-sm"
                                 placeholder="Search products..." />
-                            <input type="date" class="form-control form-control-sm"
+                            <input type="date" name="top_start" value="{{ $topProductFilters['top_start'] ?? '' }}" class="form-control form-control-sm"
                                 aria-label="Top selling products start date" style="min-width: 140px;" />
-                            <input type="date" class="form-control form-control-sm"
+                            <input type="date" name="top_end" value="{{ $topProductFilters['top_end'] ?? '' }}" class="form-control form-control-sm"
                                 aria-label="Top selling products end date" style="min-width: 140px;" />
-                            <button type="button" class="btn btn-primary text-white btn-sm top-products-filter-btn"
+                            <button type="submit" class="btn btn-primary text-white btn-sm top-products-filter-btn"
                                 style="min-width: 88px;">Filter</button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm top-products-reset-btn"
-                                style="min-width: 88px;">Reset</button>
-                        </div>
+                            <a href="{{ request()->fullUrlWithoutQuery(['top_search', 'top_start', 'top_end', 'top_page']) }}#top-selling-products"
+                                class="btn btn-outline-secondary btn-sm top-products-reset-btn" style="min-width: 88px;">Reset</a>
+                        </form>
                     </div>
 
                     <div class="default-table-area without-header table-top-selling-products">
@@ -901,218 +878,101 @@
                                     <tr>
                                         <th scope="col" class="fw-medium text-nowrap"></th>
                                         <th scope="col" class="fw-medium text-nowrap">Name</th>
-                                        <th scope="col" class="fw-medium text-nowrap">Delivered</th>
-                                        <th scope="col" class="fw-medium text-nowrap">Returned</th>
-                                        <th scope="col" class="fw-medium text-nowrap">Revenue</th>
-                                        <th scope="col" class="fw-medium text-nowrap">Success Rate</th>
+                                        <th scope="col" class="fw-medium text-nowrap" title="Units with confirmed deliveries">Delivered</th>
+                                        <th scope="col" class="fw-medium text-nowrap" title="Units from dated returned orders">Returned</th>
+                                        <th scope="col" class="fw-medium text-nowrap">Gross Revenue</th>
+                                        <th scope="col" class="fw-medium text-nowrap" title="Delivered units divided by delivered plus eligible failed units; after-hours and duplicate-override returns are excluded">Success Rate</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td class="text-body fw-medium text-nowrap"
-                                            style="padding-right: 0.35rem; width: 40px;">01.</td>
-                                        <td class="text-start" style="padding-left: 0.35rem;">
-                                            <a href="product-details.html"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/product1.png') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="product1" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-normal hover-text">
-                                                        Smart Watch
-                                                    </h3>
-                                                    <span class="fs-14 text-body fw-normal">953 Items
-                                                        Sold</span>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">953</td>
-                                        <td class="text-body">45</td>
-                                        <td class="text-body">$90,954</td>
-                                        <td class="text-body">95%</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-body fw-medium text-nowrap" style="padding-right: 0.35rem;">02.
-                                        </td>
-                                        <td class="text-start" style="padding-left: 0.35rem;">
-                                            <a href="product-details.html"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/product2.png') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="product2" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-normal hover-text">
-                                                        Mobile Phone
-                                                    </h3>
-                                                    <span class="fs-14 text-body fw-normal">876 Items
-                                                        Sold</span>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">876</td>
-                                        <td class="text-body">34</td>
-                                        <td class="text-body">$85,648</td>
-                                        <td class="text-body">92%</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-body fw-medium text-nowrap" style="padding-right: 0.35rem;">03.
-                                        </td>
-                                        <td class="text-start" style="padding-left: 0.35rem;">
-                                            <a href="product-details.html"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/product3.png') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="product3" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-normal hover-text">
-                                                        Laptop Device
-                                                    </h3>
-                                                    <span class="fs-14 text-body fw-normal">823 Items
-                                                        Sold</span>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">823</td>
-                                        <td class="text-body">29</td>
-                                        <td class="text-body">$79,852</td>
-                                        <td class="text-body">90%</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-body fw-medium text-nowrap" style="padding-right: 0.35rem;">04.
-                                        </td>
-                                        <td class="text-start" style="padding-left: 0.35rem;">
-                                            <a href="product-details.html"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/product4.png') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="product4" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-normal hover-text">
-                                                        Black T-Shirt
-                                                    </h3>
-                                                    <span class="fs-14 text-body fw-normal">743 Items
-                                                        Sold</span>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">743</td>
-                                        <td class="text-body">27</td>
-                                        <td class="text-body">$73,624</td>
-                                        <td class="text-body">88%</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-body fw-medium text-nowrap" style="padding-right: 0.35rem;">05.
-                                        </td>
-                                        <td class="text-start" style="padding-left: 0.35rem;">
-                                            <a href="product-details.html"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/product5.png') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="product5" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-normal hover-text">Headphones</h3>
-                                                    <span class="fs-14 text-body fw-normal">693 Items
-                                                        Sold</span>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">693</td>
-                                        <td class="text-body">22</td>
-                                        <td class="text-body">$65,973</td>
-                                        <td class="text-body">85%</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-body fw-medium text-nowrap" style="padding-right: 0.35rem;">06.
-                                        </td>
-                                        <td class="text-start" style="padding-left: 0.35rem;">
-                                            <a href="product-details.html"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/product6.png') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="product6" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-normal hover-text">Hand Watch</h3>
-                                                    <span class="fs-14 text-body fw-normal">654 Items
-                                                        Sold</span>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">693</td>
-                                        <td class="text-body">22</td>
-                                        <td class="text-body">$65,973</td>
-                                        <td class="text-body">85%</td>
-                                    </tr>
+                                    @forelse ($topProducts['products']?->items() ?? [] as $row)
+                                        @php
+                                            $product = $row['product'];
+                                            $imageUuid = $product->primaryImage()?->file_uuid;
+                                        @endphp
+                                        <tr>
+                                            <td class="text-body fw-medium text-nowrap" style="padding-right: 0.35rem; width: 40px;">{{ sprintf('%02d', $topProducts['products']->firstItem() + $loop->index) }}.</td>
+                                            <td class="text-start" style="padding-left: 0.35rem;">
+                                                <a href="{{ route('products.show', $product) }}" class="d-flex align-items-center text-decoration-none">
+                                                    <div class="flex-shrink-0">
+                                                        <img src="{{ $imageUuid ? route('files.view', $imageUuid) : asset('assets/images/product6.png') }}"
+                                                            class="rounded-circle" style="width: 50px; height: 50px" alt="{{ $product->name }}" />
+                                                    </div>
+                                                    <div class="flex-grow-1 ms-12">
+                                                        <h3 class="fw-normal hover-text">{{ $product->name }}</h3>
+                                                        <span class="fs-14 text-body fw-normal">{{ number_format($row['delivered']) }} Items Sold</span>
+                                                    </div>
+                                                </a>
+                                            </td>
+                                            <td class="text-body">{{ number_format($row['delivered']) }}</td>
+                                            <td class="text-body">{{ number_format($row['returned']) }}</td>
+                                            <td class="text-body">{{ $row['revenue'] }}</td>
+                                            <td class="text-body">{{ number_format($row['success_rate'], 1) }}%</td>
+                                        </tr>
+                                    @empty
+                                        <tr><td colspan="6" class="text-center text-body">{{ $topProducts['message'] ?? (($topProducts['products']?->total() ?? 0) > 0 ? 'No products on this page.' : 'No eligible product sales for this period.') }}</td></tr>
+                                    @endforelse
                                 </tbody>
                             </table>
                         </div>
 
+                        @if ($topProducts['products'])
                         <div
                             class="d-flex justify-content-center justify-content-sm-between align-items-center text-center flex-wrap gap-2 showing-wrap pt-15">
-                            <span class="fs-15">Showing 1 to 5 of 50 entries</span>
+                            <span class="fs-15">Showing {{ $topProducts['products']->firstItem() ?? 0 }} to {{ $topProducts['products']->lastItem() ?? 0 }} of {{ $topProducts['products']->total() }} entries</span>
 
                             <nav class="custom-pagination" aria-label="Page navigation example">
                                 <ul class="pagination mb-0 justify-content-center">
-                                    <li class="page-item">
-                                        <button class="page-link icon" aria-label="Previous">
-                                            <i class="material-symbols-outlined">west</i>
-                                        </button>
+                                    <li class="page-item {{ $topProducts['products']->onFirstPage() ? 'disabled' : '' }}">
+                                        <a class="page-link icon" href="{{ $topProducts['products']->previousPageUrl() }}#top-selling-products" aria-label="Previous"><i class="material-symbols-outlined">west</i></a>
                                     </li>
                                     <li class="page-item">
-                                        <button class="page-link active">1</button>
+                                        <span class="page-link active">{{ $topProducts['products']->currentPage() }}</span>
                                     </li>
-                                    <li class="page-item">
-                                        <button class="page-link">2</button>
-                                    </li>
-                                    <li class="page-item">
-                                        <button class="page-link">3</button>
-                                    </li>
-                                    <li class="page-item">
-                                        <button class="page-link icon" aria-label="Next">
-                                            <i class="material-symbols-outlined">east</i>
-                                        </button>
+                                    <li class="page-item {{ $topProducts['products']->hasMorePages() ? '' : 'disabled' }}">
+                                        <a class="page-link icon" href="{{ $topProducts['products']->nextPageUrl() }}#top-selling-products" aria-label="Next"><i class="material-symbols-outlined">east</i></a>
                                     </li>
                                 </ul>
                             </nav>
                         </div>
+                        @endif
                     </div>
                 </div>
             </div>
         </div>
 
+        @php
+            $callCenters = $callCenters ?? ['rows' => null, 'message' => 'Call centers are unavailable.'];
+            $callCenterFilters = $callCenterFilters ?? [];
+            $callCenterRows = $callCenters['rows'] ?? null;
+        @endphp
         <div class="row">
             <div class="col-xxl-12 col-xxxl-12">
-                <div class="card bg-white p-20 rounded-10 border border-white mb-4">
+                <div id="call-centers" class="card bg-white p-20 rounded-10 border border-white mb-4">
                     <div class="d-flex justify-content-between align-items-center flex-wrap flex-md-nowrap gap-3 mb-20">
                         <h3 class="text-nowrap">Call Centers</h3>
 
-                        <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2 justify-content-start justify-content-md-end top-products-filter-controls"
+                        <form method="get" action="{{ url()->current() }}#call-centers"
+                            class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2 justify-content-start justify-content-md-end top-products-filter-controls"
                             style="width: 100%; flex: 1 1 auto;">
-                            <form class="table-src-form position-relative">
-
-                            </form>
-                            <input type="text" class="form-control form-control-sm"
+                            @foreach (request()->except(['cc_search', 'cc_start', 'cc_end', 'cc_page']) as $key => $value)
+                                @if (is_scalar($value))
+                                    <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                                @endif
+                            @endforeach
+                            <input type="text" name="cc_search" value="{{ $callCenterFilters['cc_search'] ?? '' }}"
+                                class="form-control form-control-sm"
                                 placeholder="Search call centers..." />
-                            <input type="date" class="form-control form-control-sm"
+                            <input type="date" name="cc_start" value="{{ $callCenterFilters['cc_start'] ?? '' }}" class="form-control form-control-sm"
                                 aria-label="Call centers start date" style="min-width: 140px;" />
-                            <input type="date" class="form-control form-control-sm" aria-label="Call centers end date"
+                            <input type="date" name="cc_end" value="{{ $callCenterFilters['cc_end'] ?? '' }}" class="form-control form-control-sm" aria-label="Call centers end date"
                                 style="min-width: 140px;" />
-                            <button type="button" class="btn btn-primary text-white btn-sm top-products-filter-btn"
+                            <button type="submit" class="btn btn-primary text-white btn-sm top-products-filter-btn"
                                 style="min-width: 88px;">Filter</button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm top-products-reset-btn"
-                                style="min-width: 88px;">Reset</button>
-                        </div>
+                            <a href="{{ request()->fullUrlWithoutQuery(['cc_search', 'cc_start', 'cc_end', 'cc_page']) }}#call-centers"
+                                class="btn btn-outline-secondary btn-sm top-products-reset-btn"
+                                style="min-width: 88px;">Reset</a>
+                        </form>
                     </div>
 
                     <div class="default-table-area without-header table-top-selling-products">
@@ -1130,83 +990,43 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td class="text-body fw-medium">Casablanca Team</td>
-                                        <td class="text-body">142</td>
-                                        <td class="text-body">318</td>
-                                        <td class="text-body">108</td>
-                                        <td class="text-body">37</td>
-                                        <td class="text-body">401</td>
-                                        <td class="text-body">84%</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-body fw-medium">Rabat Team</td>
-                                        <td class="text-body">119</td>
-                                        <td class="text-body">287</td>
-                                        <td class="text-body">96</td>
-                                        <td class="text-body">28</td>
-                                        <td class="text-body">365</td>
-                                        <td class="text-body">82%</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-body fw-medium">Marrakech Team</td>
-                                        <td class="text-body">101</td>
-                                        <td class="text-body">264</td>
-                                        <td class="text-body">88</td>
-                                        <td class="text-body">26</td>
-                                        <td class="text-body">338</td>
-                                        <td class="text-body">81%</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-body fw-medium">Tangier Team</td>
-                                        <td class="text-body">87</td>
-                                        <td class="text-body">233</td>
-                                        <td class="text-body">77</td>
-                                        <td class="text-body">21</td>
-                                        <td class="text-body">301</td>
-                                        <td class="text-body">80%</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-body fw-medium">Agadir Team</td>
-                                        <td class="text-body">75</td>
-                                        <td class="text-body">205</td>
-                                        <td class="text-body">69</td>
-                                        <td class="text-body">18</td>
-                                        <td class="text-body">269</td>
-                                        <td class="text-body">79%</td>
-                                    </tr>
+                                    @forelse ($callCenterRows?->items() ?? [] as $row)
+                                        <tr>
+                                            <td class="text-body fw-medium">{{ $row['name'] }}</td>
+                                            <td class="text-body">{{ number_format($row['pending']) }}</td>
+                                            <td class="text-body">{{ number_format($row['first_attempt']) }}</td>
+                                            <td class="text-body">{{ number_format($row['second_attempt']) }}</td>
+                                            <td class="text-body">{{ number_format($row['third_attempt']) }}</td>
+                                            <td class="text-body">{{ number_format($row['confirmed']) }}</td>
+                                            <td class="text-body">{{ $row['success_rate'] === null ? '—' : number_format($row['success_rate'], 1).'%' }}</td>
+                                        </tr>
+                                    @empty
+                                        <tr><td colspan="7" class="text-center text-body">{{ $callCenters['message'] ?? (($callCenterRows?->total() ?? 0) > 0 ? 'No call centers on this page.' : 'No call centers are configured for your company.') }}</td></tr>
+                                    @endforelse
                                 </tbody>
                             </table>
                         </div>
 
+                        @if ($callCenterRows)
                         <div
                             class="d-flex justify-content-center justify-content-sm-between align-items-center text-center flex-wrap gap-2 showing-wrap pt-15">
-                            <span class="fs-15">Showing 1 to 5 of 50 entries</span>
+                            <span class="fs-15">Showing {{ $callCenterRows->firstItem() ?? 0 }} to {{ $callCenterRows->lastItem() ?? 0 }} of {{ $callCenterRows->total() }} entries</span>
 
-                            <nav class="custom-pagination" aria-label="Page navigation example">
+                            <nav class="custom-pagination" aria-label="Call centers pagination">
                                 <ul class="pagination mb-0 justify-content-center">
-                                    <li class="page-item">
-                                        <button class="page-link icon" aria-label="Previous">
-                                            <i class="material-symbols-outlined">west</i>
-                                        </button>
+                                    <li class="page-item {{ $callCenterRows->onFirstPage() ? 'disabled' : '' }}">
+                                        <a class="page-link icon" href="{{ $callCenterRows->previousPageUrl() }}#call-centers" aria-label="Previous"><i class="material-symbols-outlined">west</i></a>
                                     </li>
                                     <li class="page-item">
-                                        <button class="page-link active">1</button>
+                                        <span class="page-link active">{{ $callCenterRows->currentPage() }}</span>
                                     </li>
-                                    <li class="page-item">
-                                        <button class="page-link">2</button>
-                                    </li>
-                                    <li class="page-item">
-                                        <button class="page-link">3</button>
-                                    </li>
-                                    <li class="page-item">
-                                        <button class="page-link icon" aria-label="Next">
-                                            <i class="material-symbols-outlined">east</i>
-                                        </button>
+                                    <li class="page-item {{ $callCenterRows->hasMorePages() ? '' : 'disabled' }}">
+                                        <a class="page-link icon" href="{{ $callCenterRows->nextPageUrl() }}#call-centers" aria-label="Next"><i class="material-symbols-outlined">east</i></a>
                                     </li>
                                 </ul>
                             </nav>
                         </div>
+                        @endif
                     </div>
                 </div>
             </div>

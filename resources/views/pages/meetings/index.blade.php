@@ -14,7 +14,7 @@
             </div>
         </div>
 
-        <div class="row g-3">
+        <div class="row g-3 mb-4">
             @forelse ($meetings as $meeting)
                 @php
                     $token = $tokensByMeeting[$meeting->id] ?? null;

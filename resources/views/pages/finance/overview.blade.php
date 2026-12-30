@@ -201,5 +201,12 @@
         #resellerFinancialOverviewPage .finance-today-card h3 { font-size: 16px; line-height: 1.35; }
         #resellerFinancialOverviewPage .finance-today-foot { margin-top: 21px; }
         #resellerFinancialOverviewPage .finance-today-chip { padding: 3px 5px; }
+
+        [data-theme="dark"] #resellerFinancialOverviewPage .finance-today-card h3,
+        [data-bs-theme="dark"] #resellerFinancialOverviewPage .finance-today-card h3,
+        [data-theme="dark"] #resellerFinancialOverviewPage .finance-today-card .text-body,
+        [data-bs-theme="dark"] #resellerFinancialOverviewPage .finance-today-card .text-body {
+            color: #e2e8f0;
+        }
     </style>
 @endpush

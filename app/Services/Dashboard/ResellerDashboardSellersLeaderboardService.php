@@ -3,6 +3,7 @@
 namespace App\Services\Dashboard;
 
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Feeder\Core\Enums\OrderPaymentMethod;
 use Feeder\Core\Enums\OrderPaymentReviewStatus;
 use Feeder\Core\Enums\OrderStatus;
@@ -33,7 +34,7 @@ class ResellerDashboardSellersLeaderboardService
     }
 
     /**
-     * @return array{period: string, available: bool, entries: list<array{company_name: string, reseller_name: string, logo_uuid: ?string, cod: string, orders: int}>}
+     * @return array{period: string, available: bool, entries: list<array{company_name: string, reseller_name: string, logo_uuid: ?string, cod: string, orders: int}>, own_entry: ?array{rank: int, company_name: string, reseller_name: string, logo_uuid: ?string, cod: string, orders: int}}
      */
     public function leaderboardFor(User $actor, string $period = 'month'): array
     {
@@ -41,7 +42,7 @@ class ResellerDashboardSellersLeaderboardService
             throw new AuthorizationException('You do not have access to the sellers leaderboard.');
         }
 
-        if (! in_array($period, ['month', 'all'], true)) {
+        if (! in_array($period, ['today', 'week', 'month', 'year', 'all'], true)) {
             throw ValidationException::withMessages([
                 'period' => ['The selected period is invalid.'],
             ]);
@@ -52,7 +53,7 @@ class ResellerDashboardSellersLeaderboardService
         $market = $marketId === null ? null : $this->markets->resolveMarket($actor, $marketId);
 
         if ($market === null || strtoupper((string) $market->currency?->iso_code) !== 'LKR') {
-            return ['period' => $period, 'available' => false, 'entries' => []];
+            return ['period' => $period, 'available' => false, 'entries' => [], 'own_entry' => null];
         }
 
         $orders = Order::query()
@@ -65,10 +66,16 @@ class ResellerDashboardSellersLeaderboardService
                     ->where('review_status', OrderPaymentReviewStatus::APPROVED->value);
             });
 
-        if ($period === 'month') {
-            $start = CarbonImmutable::now($this->businessDates->timezoneFor($market))->startOfMonth();
+        if ($period !== 'all') {
+            $now = CarbonImmutable::now($this->businessDates->timezoneFor($market));
+            [$start, $end] = match ($period) {
+                'today' => [$now->startOfDay(), $now->startOfDay()->addDay()],
+                'week' => [$now->startOfWeek(CarbonInterface::MONDAY), $now->startOfWeek(CarbonInterface::MONDAY)->addWeek()],
+                'month' => [$now->startOfMonth(), $now->startOfMonth()->addMonth()],
+                'year' => [$now->startOfYear(), $now->startOfYear()->addYear()],
+            };
             $orders->where('delivered_at', '>=', $start->utc()->toDateTimeString())
-                ->where('delivered_at', '<', $start->addMonth()->utc()->toDateTimeString());
+                ->where('delivered_at', '<', $end->utc()->toDateTimeString());
         }
 
         $totals = $orders->selectRaw('reseller_company_id, COUNT(*) as order_count, SUM(customer_payable_amount) as cod_total')
@@ -83,21 +90,27 @@ class ResellerDashboardSellersLeaderboardService
             ->orderBy('companies.id')
             ->get();
 
-        $entries = $companies->map(static function (Company $company): array {
+        $ownEntry = null;
+        $entries = $companies->map(static function (Company $company, int $index) use ($actor, &$ownEntry): array {
             $owner = $company->owner;
             $name = $owner !== null && (int) $owner->company_id === (int) $company->id
                 ? trim(($owner->profile?->first_name ?? '').' '.($owner->profile?->last_name ?? ''))
                 : '';
 
-            return [
+            $entry = [
                 'company_name' => (string) $company->name,
                 'reseller_name' => $name !== '' ? $name : 'Reseller unavailable',
                 'logo_uuid' => $company->logo_uuid ?: null,
                 'cod' => number_format((float) $company->cod_total, 2, '.', ','),
                 'orders' => (int) $company->order_count,
             ];
+            if ((int) $company->id === (int) $actor->company_id) {
+                $ownEntry = ['rank' => $index + 1] + $entry;
+            }
+
+            return $entry;
         })->all();
 
-        return ['period' => $period, 'available' => true, 'entries' => $entries];
+        return ['period' => $period, 'available' => true, 'entries' => $entries, 'own_entry' => $ownEntry];
     }
 }

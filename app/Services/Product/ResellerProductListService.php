@@ -139,7 +139,7 @@ class ResellerProductListService
         ];
     }
 
-    private function baseQuery(User $reseller): Builder
+    public function baseQuery(User $reseller): Builder
     {
         $allowedMarketIds = $this->allowedMarketIds($reseller);
 

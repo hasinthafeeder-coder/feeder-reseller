@@ -2069,32 +2069,54 @@
         }) || null;
     }
 
+    function resolveExtractedLocation(extracted) {
+        const extractor = window.FeederCustomerMessageExtract;
+        const city = extracted?.city || null;
+        const district = extracted?.district || null;
+
+        if (extractor && typeof extractor.matchLocation === 'function') {
+            const matched = extractor.matchLocation([city, district].filter(Boolean).join(' '), {
+                city,
+                district,
+            });
+            return {
+                city: matched?.city || city,
+                district: matched?.district || district,
+            };
+        }
+
+        return { city, district };
+    }
+
     async function applyExtractedLocation(extracted) {
         const reviewNotes = [];
         let districtApplied = false;
         let cityApplied = false;
+        const resolved = resolveExtractedLocation(extracted);
+        const extractedDistrict = resolved.district;
+        const extractedCity = resolved.city;
 
-        if (!extracted.district && !extracted.city) {
+        if (!extractedDistrict && !extractedCity) {
             return { districtApplied, cityApplied, reviewNotes };
         }
 
         const courier = selectedCourier();
         if (!courier) {
-            if (extracted.district) {
-                reviewNotes.push('District extracted (“' + extracted.district + '”) — select a courier first, then set district manually.');
+            if (extractedDistrict) {
+                reviewNotes.push('District extracted (“' + extractedDistrict + '”) — select a courier first, then set district manually.');
             }
-            if (extracted.city) {
-                reviewNotes.push('City extracted (“' + extracted.city + '”) — select a courier first, then set city manually.');
+            if (extractedCity) {
+                reviewNotes.push('City extracted (“' + extractedCity + '”) — select a courier first, then set city manually.');
             }
             return { districtApplied, cityApplied, reviewNotes };
         }
 
-        if (extracted.district) {
+        if (extractedDistrict) {
             if (!createCourierDistricts.length) {
                 await loadDistrictsForCourier();
             }
 
-            const districtOption = findSelectOptionByLabel(courierDistrict, extracted.district);
+            const districtOption = findSelectOptionByLabel(courierDistrict, extractedDistrict);
             if (districtOption) {
                 courierDistrict.value = districtOption.value;
                 await loadCities(courierDistrict.value);
@@ -2102,22 +2124,22 @@
                 updateOrderReview();
                 districtApplied = true;
             } else {
-                reviewNotes.push('District “' + extracted.district + '” was not found in the courier district list.');
+                reviewNotes.push('District “' + extractedDistrict + '” was not found in the courier district list.');
             }
         }
 
-        if (extracted.city) {
+        if (extractedCity) {
             if (!districtApplied && courierDistrict && !courierDistrict.value) {
-                reviewNotes.push('City “' + extracted.city + '” needs a matching district before it can be selected.');
+                reviewNotes.push('City “' + extractedCity + '” needs a matching district before it can be selected.');
             } else {
-                const cityOption = findSelectOptionByLabel(courierCity, extracted.city);
+                const cityOption = findSelectOptionByLabel(courierCity, extractedCity);
                 if (cityOption) {
                     courierCity.value = cityOption.value;
                     syncLocationHiddenFields();
                     updateOrderReview();
                     cityApplied = true;
                 } else {
-                    reviewNotes.push('City “' + extracted.city + '” was not found in the courier city list.');
+                    reviewNotes.push('City “' + extractedCity + '” was not found in the courier city list.');
                 }
             }
         }

@@ -781,6 +781,7 @@
 
 @push('scripts')
     @if ($canEditOrder)
+        <script src="{{ asset('assets/js/custom/customer-message-locations.js') }}"></script>
         <script src="{{ asset('assets/js/custom/customer-message-extract.js') }}"></script>
         @include('pages.orders.partials.ui-manual-order-scripts', [
             'orderFormMode' => 'edit',

@@ -18,7 +18,7 @@ class SellersLeaderboardController extends Controller
             throw new AccessDeniedHttpException('Authentication required.');
         }
 
-        $validated = $request->validate(['period' => ['sometimes', 'required', 'in:month,all']]);
+        $validated = $request->validate(['period' => ['sometimes', 'required', 'in:today,week,month,year,all']]);
 
         return view('pages.main.partials.sellers-leaderboard', [
             'sellersLeaderboard' => $leaderboard->leaderboardFor($actor, $validated['period'] ?? 'month'),

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Dashboard;
 
 use App\Services\Dashboard\ResellerDashboardCallCenterOverviewService;
+use App\Services\Dashboard\ResellerDashboardCallCentersService;
 use App\Services\Dashboard\ResellerDashboardCourierPerformanceService;
 use App\Services\Dashboard\ResellerDashboardIntroducerBonusTargetService;
 use App\Services\Dashboard\ResellerDashboardMyTeamService;
@@ -90,11 +91,16 @@ class ResellerDashboardSellersLeaderboardTest extends TestCase
         $this->assertSame(1, $result['entries'][0]['orders']);
         $this->assertSame('750.00', $result['entries'][1]['cod']);
         $this->assertSame(3, $result['entries'][1]['orders']);
+        $this->assertSame(2, $result['own_entry']['rank']);
+        $this->assertSame('First Company', $result['own_entry']['company_name']);
+        $this->assertSame('750.00', $result['own_entry']['cod']);
+        $this->assertSame(3, $result['own_entry']['orders']);
 
         $response = $this->actingAs($actor)->get(route('dashboard.sellers-leaderboard'));
         $response->assertOk()->assertSee('value="month" selected', false)
             ->assertSee('First Company')->assertSee('Amali Perera')
             ->assertSee('Nimal Silva')->assertSee('750.00')
+            ->assertSee('Your company rank')->assertSee('#2')
             ->assertSee(route('files.thumbnail', ['uuid' => 'LOGO123456', 'size' => 'md']), false)
             ->assertSee(asset('assets/images/profile.jpg'), false)
             ->assertDontSee('Mark Stjohn');
@@ -117,8 +123,86 @@ class ResellerDashboardSellersLeaderboardTest extends TestCase
 
         $this->actingAs($actor)->get(route('dashboard.sellers-leaderboard', ['period' => 'all']))
             ->assertOk()->assertSee('value="all" selected', false)->assertSee('150.00');
-        $this->actingAs($actor)->getJson(route('dashboard.sellers-leaderboard', ['period' => 'year']))
+        $this->actingAs($actor)->getJson(route('dashboard.sellers-leaderboard', ['period' => 'invalid']))
             ->assertUnprocessable();
+    }
+
+    public function test_period_filters_use_market_local_inclusive_start_and_exclusive_end(): void
+    {
+        $actor = $this->company(1, 'First', 'First', 'Owner');
+        $periods = [
+            'today' => ['2026-03-14 18:29:59', '2026-03-14 18:30:00', '2026-03-15 18:29:59', '2026-03-15 18:30:00'],
+            'week' => ['2026-03-08 18:29:59', '2026-03-08 18:30:00', '2026-03-15 18:29:59', '2026-03-15 18:30:00'],
+            'month' => ['2026-02-28 18:29:59', '2026-02-28 18:30:00', '2026-03-31 18:29:59', '2026-03-31 18:30:00'],
+            'year' => ['2025-12-31 18:29:59', '2025-12-31 18:30:00', '2026-12-31 18:29:59', '2026-12-31 18:30:00'],
+        ];
+
+        foreach ($periods as $period => [$before, $start, $last, $end]) {
+            DB::table('orders')->delete();
+            $this->order(1, 1, 100, $before);
+            $this->order(2, 1, 10, $start);
+            $this->order(3, 1, 20, $last);
+            $this->order(4, 1, 200, $end);
+
+            $result = app(ResellerDashboardSellersLeaderboardService::class)->leaderboardFor($actor, $period);
+            $this->assertSame('30.00', $result['own_entry']['cod'], $period);
+            $this->assertSame(2, $result['own_entry']['orders'], $period);
+            $this->actingAs($actor)->get(route('dashboard.sellers-leaderboard', ['period' => $period]))
+                ->assertOk()->assertSee('value="'.$period.'" selected', false)->assertSee('30.00');
+        }
+
+        $all = app(ResellerDashboardSellersLeaderboardService::class)->leaderboardFor($actor, 'all');
+        $this->assertSame('330.00', $all['own_entry']['cod']);
+        $this->assertSame(4, $all['own_entry']['orders']);
+    }
+
+    public function test_own_rank_changes_with_period_and_uses_authenticated_company_not_owner(): void
+    {
+        $this->company(1, 'First', 'First', 'Owner', 'LOGO123456');
+        $this->company(2, 'Second', 'Second', 'Owner');
+        DB::table('users')->insert(['id' => 100, 'company_id' => 1, 'status' => 'ACTIVE']);
+        $actor = User::query()->findOrFail(100);
+        $this->order(1, 1, 100, '2026-03-15 00:00:00');
+        $this->order(2, 2, 200, '2026-03-15 00:00:00');
+        $this->order(3, 1, 500, '2026-03-02 00:00:00');
+        $this->order(4, 2, 1000, '2026-01-02 00:00:00');
+        $this->order(5, 1, 2000, '2025-01-02 00:00:00');
+
+        foreach (['today' => 2, 'week' => 2, 'month' => 1, 'year' => 2, 'all' => 1] as $period => $rank) {
+            $result = app(ResellerDashboardSellersLeaderboardService::class)->leaderboardFor($actor, $period);
+            $this->assertSame($rank, $result['own_entry']['rank'], $period);
+            $this->assertSame('First', $result['own_entry']['company_name']);
+            $this->actingAs($actor)->get(route('dashboard.sellers-leaderboard', ['period' => $period]))
+                ->assertOk()->assertSee('value="'.$period.'" selected', false)->assertSee('#'.$rank)
+                ->assertSee(route('files.thumbnail', ['uuid' => 'LOGO123456', 'size' => 'md']), false);
+        }
+    }
+
+    public function test_own_rank_is_available_beyond_the_scrollable_rows_and_when_unranked(): void
+    {
+        $actor = $this->company(1, 'My Company', 'My', 'Owner');
+        $this->order(1, 1, 1, '2026-03-10 00:00:00');
+        for ($id = 2; $id <= 16; $id++) {
+            $this->company($id, 'Company '.$id, 'Other', 'Owner');
+            $this->order($id, $id, $id, '2026-03-10 00:00:00');
+        }
+
+        $result = app(ResellerDashboardSellersLeaderboardService::class)->leaderboardFor($actor);
+        $this->assertCount(16, $result['entries']);
+        $this->assertSame(16, $result['own_entry']['rank']);
+        $this->actingAs($actor)->get(route('dashboard.sellers-leaderboard'))
+            ->assertOk()->assertSee('data-leaderboard-scroll', false)
+            ->assertSee('height: 38rem;', false)->assertSee('overflow: auto;', false)
+            ->assertSee('data-leaderboard-own-rank', false)->assertSee('#16');
+
+        $result = app(ResellerDashboardSellersLeaderboardService::class)->leaderboardFor($actor, 'today');
+        $this->assertNull($result['own_entry']);
+        $this->actingAs($actor)->get(route('dashboard.sellers-leaderboard', ['period' => 'today']))
+            ->assertOk()->assertSee('Unranked')->assertSee('No eligible orders for this period.');
+
+        $this->order(17, 2, 500, '2026-03-15 00:00:00');
+        $this->actingAs($actor)->get(route('dashboard.sellers-leaderboard', ['period' => 'today']))
+            ->assertOk()->assertSee('Unranked')->assertSee('Company 2')->assertDontSee('#1');
     }
 
     public function test_empty_and_market_access_and_authorization(): void
@@ -153,6 +237,7 @@ class ResellerDashboardSellersLeaderboardTest extends TestCase
             [ResellerDashboardMyTeamService::class, 'summaryFor', ['team_members' => 0, 'active_members' => 0, 'inactive_members' => 0, 'referral_link' => null]],
             [ResellerDashboardIntroducerBonusTargetService::class, 'progressFor', []],
             [ResellerDashboardCourierPerformanceService::class, 'dashboardSummaryFor', ['available' => false, 'reason' => 'forbidden']],
+            [ResellerDashboardCallCentersService::class, 'for', ['rows' => null, 'message' => 'Call centers are unavailable.']],
         ] as [$class, $method, $value]) {
             $mock = Mockery::mock($class);
             $mock->shouldReceive($method)->andReturn($value);

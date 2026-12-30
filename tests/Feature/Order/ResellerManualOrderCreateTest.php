@@ -111,6 +111,7 @@ class ResellerManualOrderCreateTest extends TestCase
             ->assertSee('id="autoFillFromMessageBtn"', false)
             ->assertSee('aria-label="Auto-fill customer details"', false)
             ->assertSee('aria-label="Clear customer message"', false)
+            ->assertSee('assets/js/custom/customer-message-locations.js', false)
             ->assertSee('assets/js/custom/customer-message-extract.js', false);
     }
 

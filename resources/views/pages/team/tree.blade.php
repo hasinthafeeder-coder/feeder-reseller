@@ -252,6 +252,67 @@
             font-size: 13px;
             color: #64748b;
         }
+
+        [data-theme="dark"] .team-tree-viewport {
+            border-color: rgba(255, 255, 255, 0.09);
+            background: #131920;
+        }
+
+        [data-theme="dark"] .team-tree-node {
+            background: #1b232d;
+            border-color: rgba(255, 255, 255, 0.09);
+            box-shadow: none;
+        }
+
+        [data-theme="dark"] .team-tree-node-id {
+            color: #e2e8f0;
+        }
+
+        [data-theme="dark"] .team-tree-node-company {
+            color: #f8fafc;
+        }
+
+        [data-theme="dark"] .team-tree-stat-total {
+            color: #e2e8f0;
+            background: rgba(148, 163, 184, 0.22);
+        }
+
+        [data-theme="dark"] .team-tree-stat-direct {
+            color: #fdba74;
+            background: rgba(239, 73, 35, 0.2);
+        }
+
+        [data-theme="dark"] .team-tree-toggle-btn {
+            background: #1b232d;
+            border-color: rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+        }
+
+        [data-theme="dark"] .team-tree-children-loading,
+        [data-theme="dark"] .team-tree-children-empty {
+            border-color: rgba(255, 255, 255, 0.16);
+            color: #94a3b8;
+            background: #1b232d;
+        }
+
+        [data-theme="dark"] .team-tree-search-results {
+            background: #1b232d;
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+        }
+
+        [data-theme="dark"] .team-tree-search-item {
+            color: #e2e8f0;
+        }
+
+        [data-theme="dark"] .team-tree-search-item:hover,
+        [data-theme="dark"] .team-tree-search-item:focus {
+            background: rgba(239, 73, 35, 0.16);
+        }
+
+        [data-theme="dark"] .team-tree-search-empty {
+            color: #94a3b8;
+        }
     </style>
 @endpush
 

@@ -48,11 +48,11 @@ class ResellerArchivedOrdersUiTest extends TestCase
             ->assertSee('Archived Orders')
             ->assertSee('Historical completed-order and reseller-settlement history outside the active Completed Orders window.')
             ->assertSee('id="resellerArchivedOrdersPage"', false)
-            ->assertSee('Completed-order archive')
-            ->assertSee('Completed Orders contains the recent completed-order window.')
-            ->assertSee('Archived Orders contains older completed/settled history.')
-            ->assertSee('Archived records are historical/read-only.')
-            ->assertSee('No operational order actions are available here.')
+            ->assertDontSee('Completed-order archive')
+            ->assertDontSee('Completed Orders contains the recent completed-order window.')
+            ->assertDontSee('Archived Orders contains older completed/settled history.')
+            ->assertDontSee('Archived records are historical/read-only.')
+            ->assertDontSee('No operational order actions are available here.')
             ->assertSee('Historical delivered orders')
             ->assertSee('Historical returned orders')
             ->assertSee('Orders awaiting reseller settlement')
@@ -131,10 +131,10 @@ class ResellerArchivedOrdersUiTest extends TestCase
         $this->assertStringContainsString('is-settlement-adjustment', $markup);
         $this->assertStringContainsString('Settlement/Adjustment', $markup);
         $this->assertStringContainsString('No courier payment for returned orders', $markup);
-        $this->assertStringContainsString('Completed Orders contains the recent completed-order window.', $markup);
-        $this->assertStringContainsString('Archived Orders contains older completed/settled history.', $markup);
-        $this->assertStringContainsString('Archived records are historical/read-only.', $markup);
-        $this->assertStringContainsString('No operational order actions are available here.', $markup);
+        $this->assertStringNotContainsString('Completed Orders contains the recent completed-order window.', $markup);
+        $this->assertStringNotContainsString('Archived Orders contains older completed/settled history.', $markup);
+        $this->assertStringNotContainsString('Archived records are historical/read-only.', $markup);
+        $this->assertStringNotContainsString('No operational order actions are available here.', $markup);
         $this->assertStringContainsString('View Completed Orders', $markup);
         $this->assertStringContainsString('order-view-btn', $markup);
         $this->assertStringContainsString('>PLUS<', $markup);

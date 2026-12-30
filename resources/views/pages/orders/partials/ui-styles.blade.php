@@ -628,4 +628,380 @@
         max-height: 160px;
         overflow: auto;
     }
+
+    [data-theme="dark"] .order-ui-banner {
+        border-color: rgba(251, 191, 36, 0.35);
+        background: rgba(180, 83, 9, 0.18);
+        color: #fde68a;
+    }
+
+    [data-theme="dark"] .order-ui-banner code {
+        color: #fda4af;
+    }
+
+    [data-theme="dark"] .order-ui-upload {
+        border-color: rgba(255, 255, 255, 0.16);
+        background: #131920;
+    }
+
+    [data-theme="dark"] .order-ui-upload.is-dragover {
+        border-color: #ef4923;
+        background: rgba(239, 73, 35, 0.12);
+    }
+
+    [data-theme="dark"] .order-ui-import-state.is-valid {
+        background: rgba(25, 135, 84, 0.22);
+        color: #75d9a3;
+    }
+
+    [data-theme="dark"] .order-ui-import-state.is-created {
+        background: rgba(13, 202, 240, 0.18);
+        color: #9eeaf9;
+    }
+
+    [data-theme="dark"] .order-ui-import-state.is-banned {
+        background: rgba(220, 53, 69, 0.2);
+        color: #f1aeb5;
+    }
+
+    [data-theme="dark"] .order-ui-import-state.is-invalid {
+        background: rgba(255, 193, 7, 0.18);
+        color: #ffda6a;
+    }
+
+    [data-theme="dark"] #orderImportUi .fw-medium,
+    [data-theme="dark"] .orders-list-prototype .customer-name,
+    [data-theme="dark"] .orders-list-prototype .amount-value {
+        color: #e2e8f0;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .order-sub,
+    [data-theme="dark"] .orders-list-prototype .results-meta {
+        color: #94a3b8;
+    }
+
+    [data-theme="dark"] #orderImportUi .btn-light {
+        --bs-btn-color: #e2e8f0;
+        --bs-btn-bg: #1b232d;
+        --bs-btn-border-color: rgba(255, 255, 255, 0.16);
+        --bs-btn-hover-color: #ffffff;
+        --bs-btn-hover-bg: #28333f;
+        --bs-btn-hover-border-color: rgba(255, 255, 255, 0.24);
+        --bs-btn-active-color: #ffffff;
+        --bs-btn-active-bg: #28333f;
+        --bs-btn-active-border-color: rgba(255, 255, 255, 0.24);
+        --bs-btn-disabled-color: #94a3b8;
+        --bs-btn-disabled-bg: #1b232d;
+        --bs-btn-disabled-border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    [data-theme="dark"] #orderImportUi .orders-proto-modal .modal-panel-proto {
+        background: #1b232d;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="dark"] #orderImportUi .orders-proto-modal .modal-panel-proto .modal-head,
+    [data-theme="dark"] #orderImportUi .orders-proto-modal .modal-panel-proto .modal-foot {
+        border-color: rgba(255, 255, 255, 0.09);
+    }
+
+    [data-theme="dark"] #orderImportUi .orders-proto-modal .orders-table thead th {
+        background-color: var(--feeder-table-header-bg, #2a211f);
+        color: var(--feeder-table-header-color, #f8fafc);
+        border-bottom-color: var(--feeder-table-header-border, rgba(255, 255, 255, 0.12));
+    }
+
+    [data-theme="dark"] #orderImportUi .orders-proto-modal .orders-table tbody td {
+        background-color: var(--feeder-table-surface, #1b232d);
+        color: #e2e8f0;
+        border-bottom-color: var(--feeder-table-row-border, rgba(255, 255, 255, 0.09));
+    }
+
+    [data-theme="dark"] .orders-list-prototype .workspace-tab {
+        border-color: rgba(255, 255, 255, 0.12);
+        background: #1b232d;
+        color: #e2e8f0;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .workspace-tab:hover {
+        background: #28333f;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .workspace-tab.is-active {
+        background: #ef4923;
+        border-color: #ef4923;
+        color: #fff;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .workspace-tab .tab-count,
+    [data-theme="dark"] .orders-list-prototype .filter-chip .tab-count {
+        background: rgba(255, 255, 255, 0.12);
+    }
+
+    [data-theme="dark"] .orders-list-prototype .workspace-tab.is-active .tab-count,
+    [data-theme="dark"] .orders-list-prototype .filter-chip.is-active .tab-count {
+        background: rgba(255, 255, 255, 0.22);
+    }
+
+    [data-theme="dark"] .orders-list-prototype .filter-chip {
+        border-color: rgba(255, 255, 255, 0.12);
+        background: #131920;
+        color: #e2e8f0;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .filter-chip.is-active {
+        background: #ef4923;
+        border-color: #ef4923;
+        color: #fff;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .role-switcher {
+        background: #131920;
+        border-color: rgba(255, 255, 255, 0.12);
+        color: #94a3b8;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .pool-lock-banner,
+    [data-theme="dark"] .orders-list-prototype .prototype-banner,
+    [data-theme="dark"] .order-ui-state-banner.is-hold {
+        border-color: rgba(251, 191, 36, 0.35);
+        background: rgba(180, 83, 9, 0.18);
+        color: #fde68a;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .advanced-filters {
+        border-top-color: rgba(255, 255, 255, 0.09);
+    }
+
+    [data-theme="dark"] .orders-list-prototype .orders-pagination {
+        border-top-color: rgba(255, 255, 255, 0.09);
+    }
+
+    [data-theme="dark"] .orders-list-prototype .order-number,
+    [data-theme="dark"] .orders-list-prototype .assign-block .assign-name,
+    [data-theme="dark"] .orders-list-prototype .completed-detail-value {
+        color: #e2e8f0;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .empty-state p,
+    [data-theme="dark"] .orders-list-prototype .completed-settlement-note p,
+    [data-theme="dark"] .orders-list-prototype .completed-detail-note p,
+    [data-theme="dark"] .orders-list-prototype .alert-light p {
+        color: #cbd5e1 !important;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .ongoing-summary-card {
+        border-color: rgba(255, 255, 255, 0.09);
+        background: #1b232d;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .ongoing-summary-card:hover,
+    [data-theme="dark"] .orders-list-prototype .ongoing-summary-card.is-active {
+        border-color: rgba(239, 73, 35, 0.55);
+        box-shadow: 0 0 0 1px rgba(239, 73, 35, 0.22);
+    }
+
+    [data-theme="dark"] .orders-list-prototype .ongoing-summary-card .summary-label {
+        color: #94a3b8;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .ongoing-summary-card .summary-count {
+        color: #f8fafc !important;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .ongoing-summary-card .summary-supporting {
+        color: #94a3b8;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .alert-light {
+        --bs-alert-color: #e2e8f0;
+        --bs-alert-bg: #1b232d;
+        --bs-alert-border-color: rgba(255, 255, 255, 0.09);
+        background: #1b232d;
+        border-color: rgba(255, 255, 255, 0.09) !important;
+        color: #e2e8f0;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .alert-light .fw-semibold {
+        color: #f8fafc;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .completed-settlement-note,
+    [data-theme="dark"] .orders-list-prototype .completed-detail-note,
+    [data-theme="dark"] .orders-proto-modal .completed-detail-note {
+        border-color: rgba(255, 255, 255, 0.09);
+        background: #131920;
+        color: #cbd5e1;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .settlement-component-label.is-plus {
+        background: rgba(25, 135, 84, 0.22);
+        color: #75d9a3;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .settlement-component-label.is-minus {
+        background: rgba(255, 255, 255, 0.08);
+        color: #cbd5e1;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .completed-detail-row,
+    [data-theme="dark"] .orders-proto-modal .completed-detail-row {
+        border-bottom-color: rgba(255, 255, 255, 0.09);
+    }
+
+    [data-theme="dark"] .orders-list-prototype .completed-detail-label,
+    [data-theme="dark"] .orders-proto-modal .completed-detail-label {
+        color: #94a3b8;
+    }
+
+    [data-theme="dark"] .orders-proto-modal .completed-detail-value {
+        color: #e2e8f0;
+    }
+
+    [data-theme="dark"] .orders-proto-modal .completed-detail-note {
+        border-color: rgba(255, 255, 255, 0.09);
+        background: #131920;
+        color: #cbd5e1;
+    }
+
+    [data-theme="dark"] .order-ui-autocomplete-list {
+        background: #1b232d;
+        border-color: rgba(255, 255, 255, 0.12);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="dark"] .order-ui-autocomplete-list li {
+        color: #e2e8f0 !important;
+    }
+
+    [data-theme="dark"] .order-ui-autocomplete-list li:hover,
+    [data-theme="dark"] .order-ui-autocomplete-list li:focus {
+        background: rgba(239, 73, 35, 0.14);
+    }
+
+    [data-theme="dark"] .order-ui-suggest-code {
+        color: #94a3b8;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .btn-light,
+    [data-theme="dark"] .orders-proto-modal .btn-light,
+    [data-theme="dark"] #ongoingOrderTrackingModal .btn-light {
+        --bs-btn-color: #e2e8f0;
+        --bs-btn-bg: #1b232d;
+        --bs-btn-border-color: rgba(255, 255, 255, 0.16);
+        --bs-btn-hover-color: #ffffff;
+        --bs-btn-hover-bg: #28333f;
+        --bs-btn-hover-border-color: rgba(255, 255, 255, 0.24);
+        --bs-btn-active-color: #ffffff;
+        --bs-btn-active-bg: #28333f;
+        --bs-btn-active-border-color: rgba(255, 255, 255, 0.24);
+        --bs-btn-disabled-color: #94a3b8;
+        --bs-btn-disabled-bg: #1b232d;
+        --bs-btn-disabled-border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    [data-theme="dark"] .orders-proto-modal .modal-panel-proto {
+        background: #1b232d;
+        color: #e2e8f0;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="dark"] .orders-proto-modal .modal-panel-proto .modal-head,
+    [data-theme="dark"] .orders-proto-modal .modal-panel-proto .modal-foot {
+        border-color: rgba(255, 255, 255, 0.09);
+    }
+
+    [data-theme="dark"] .orders-proto-modal .selected-order-list {
+        color: #cbd5e1 !important;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .badge-status.is-confirmed,
+    [data-theme="dark"] .orders-proto-modal .badge-status.is-confirmed,
+    [data-theme="dark"] .orders-list-prototype .badge-status.is-dispatched,
+    [data-theme="dark"] .orders-proto-modal .badge-status.is-dispatched {
+        background: rgba(13, 202, 240, 0.18);
+        color: #9eeaf9;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .badge-status.is-processing,
+    [data-theme="dark"] .orders-proto-modal .badge-status.is-processing,
+    [data-theme="dark"] .orders-list-prototype .badge-status.is-returned,
+    [data-theme="dark"] .orders-proto-modal .badge-status.is-returned,
+    [data-theme="dark"] .orders-list-prototype .badge-status.is-packing,
+    [data-theme="dark"] .orders-proto-modal .badge-status.is-packing,
+    [data-theme="dark"] .orders-list-prototype .badge-status.is-settlement-pending,
+    [data-theme="dark"] .orders-proto-modal .badge-status.is-settlement-pending,
+    [data-theme="dark"] .orders-list-prototype .badge-status.is-2nd-attempt,
+    [data-theme="dark"] .orders-list-prototype .badge-status.is-hold,
+    [data-theme="dark"] .orders-list-prototype .badge-status.is-pending-approval,
+    [data-theme="dark"] .orders-proto-modal .badge-status.is-pending-approval,
+    [data-theme="dark"] .orders-list-prototype .badge-assign.is-pool {
+        background: rgba(255, 193, 7, 0.18);
+        color: #ffda6a;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .badge-status.is-delivered,
+    [data-theme="dark"] .orders-proto-modal .badge-status.is-delivered,
+    [data-theme="dark"] .orders-list-prototype .badge-status.is-settled,
+    [data-theme="dark"] .orders-proto-modal .badge-status.is-settled,
+    [data-theme="dark"] .orders-list-prototype .badge-assign.is-me {
+        background: rgba(25, 135, 84, 0.22);
+        color: #75d9a3;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .badge-status.is-cancelled,
+    [data-theme="dark"] .orders-proto-modal .badge-status.is-cancelled {
+        background: rgba(220, 53, 69, 0.2);
+        color: #f1aeb5;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .badge-status.is-expired,
+    [data-theme="dark"] .orders-list-prototype .badge-status.is-settlement-adjustment,
+    [data-theme="dark"] .orders-proto-modal .badge-status.is-settlement-adjustment,
+    [data-theme="dark"] .orders-list-prototype .badge-source.is-manual,
+    [data-theme="dark"] .orders-list-prototype .badge-assign.is-unassigned {
+        background: rgba(255, 255, 255, 0.08);
+        color: #cbd5e1;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .badge-status.is-1st-attempt {
+        background: rgba(13, 110, 253, 0.2);
+        color: #9ec5fe;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .badge-source.is-web {
+        background: rgba(11, 114, 133, 0.22);
+        color: #67e8f9;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .badge-source.is-api {
+        background: rgba(111, 66, 193, 0.22);
+        color: #d0bfff;
+    }
+
+    [data-theme="dark"] .orders-list-prototype .badge-source.is-global {
+        background: rgba(13, 110, 253, 0.2);
+        color: #9ec5fe;
+    }
+
+    [data-theme="dark"] #ongoingOrderTrackingModal .modal-content,
+    [data-theme="dark"] #ongoingOrderTrackingModal .modal-header,
+    [data-theme="dark"] #ongoingOrderTrackingModal .modal-footer {
+        background: #1b232d;
+        border-color: rgba(255, 255, 255, 0.09);
+        color: #e2e8f0;
+    }
+
+    [data-theme="dark"] #ongoingOrderTrackingModal .bg-white,
+    [data-theme="dark"] #ongoingOrderTrackingModal .bg-light,
+    [data-theme="dark"] #ongoingTrackingEmpty {
+        background-color: #131920 !important;
+        color: #e2e8f0;
+        border-color: rgba(255, 255, 255, 0.09);
+    }
+
+    [data-theme="dark"] #ongoingOrderTrackingModal .border-primary {
+        border-color: #ef4923 !important;
+        background-color: rgba(239, 73, 35, 0.12) !important;
+    }
 </style>

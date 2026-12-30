@@ -17,11 +17,6 @@
         'orderUiSecondaryLabel' => 'New Orders',
     ])
 
-    <div class="order-ui-banner" id="orderImportBanner">
-        <strong>Import Orders</strong>
-        Upload a spreadsheet to validate rows. <code>delivery</code> is the courier fee. <code>item_code</code> is the product variant ID. Valid rows create PENDING orders when you import.
-    </div>
-
     <div class="card bg-white rounded-10 border border-white mb-3">
         <div class="p-20 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
             <h4 class="fs-18 mb-0">Upload</h4>

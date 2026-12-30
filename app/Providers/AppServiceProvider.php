@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use App\Support\Navbar\AuthenticatedNavbarIdentity;
 use Illuminate\Support\ServiceProvider;
 use Feeder\Core\Authorization\Services\MenuService;
 use Illuminate\Support\Facades\View;
@@ -34,6 +35,10 @@ class AppServiceProvider extends ServiceProvider
                 : new \Feeder\Core\Authorization\Menu\Menu();
 
             $view->with('menu', $menu);
+            $view->with(
+                'navbarIdentity',
+                app(AuthenticatedNavbarIdentity::class)->forUser($user),
+            );
         });
     }
 

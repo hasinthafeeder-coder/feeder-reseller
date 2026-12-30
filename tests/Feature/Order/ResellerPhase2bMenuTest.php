@@ -65,7 +65,7 @@ class ResellerPhase2bMenuTest extends TestCase
             ->assertOk()
             ->assertSee('Achieved Orders')
             ->assertSee('id="resellerArchivedOrdersPage"', false)
-            ->assertSee('Completed-order archive')
+            ->assertDontSee('Completed-order archive')
             ->assertSee('Settlement Pending')
             ->assertSee('Settled')
             ->assertDontSee('Coming soon')

@@ -101,19 +101,6 @@
                     <button type="button" class="filter-chip" data-outcome-chip="RETURNED">Returned</button>
                 </div>
 
-                <div class="completed-settlement-note mb-3" role="note">
-                    <p class="mb-2">
-                        Completed Orders contains the recent completed-order window.
-                        Older completed/settled history will appear under Archived Orders.
-                    </p>
-                    <p class="mb-0">
-                        <span class="settlement-component-label is-plus">PLUS</span>
-                        reseller earnings and positive settlement components.
-                        <span class="settlement-component-label is-minus">MINUS</span>
-                        returns, fines, and negative adjustments.
-                    </p>
-                </div>
-
                 <div class="advanced-filters completed-advanced-filters" aria-label="Completed order filters">
                     <div>
                         <label class="label" for="completedFilterOutcome">Outcome</label>

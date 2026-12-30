@@ -18,6 +18,8 @@
         .call-center-mobile-agent-card + .call-center-mobile-agent-card {
             margin-top: 12px;
         }
+
+        @include('pages.call-center.agents.partials.styles')
     </style>
 @endpush
 

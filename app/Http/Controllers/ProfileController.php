@@ -3,22 +3,33 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Services\Profile\ResellerMyProfileService;
+use Feeder\Core\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class ProfileController extends Controller
 {
+    public function __construct(
+        private readonly ResellerMyProfileService $profileService,
+    ) {}
+
     /**
-     * Display the user's profile form.
+     * Display the reseller portal profile page.
      */
     public function edit(Request $request): View
     {
-        return view('profile.edit', [
-            'user' => $request->user(),
-        ]);
+        $user = $request->user();
+
+        if (! $user instanceof User) {
+            throw new AccessDeniedHttpException('Authentication required.');
+        }
+
+        return view('pages.account.profile', $this->profileService->viewData($user));
     }
 
     /**

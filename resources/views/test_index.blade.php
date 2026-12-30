@@ -288,7 +288,7 @@
                                                             </div>
                                                             <div class="flex-grow-1 ms-3">
                                                                 <p class="fs-16 fw-medium text-secondary">
-                                                                    A new user added in Fila
+                                                                    A new user was added in Feeder
                                                                 </p>
                                                                 <span class="fs-14 fw-medium">3 hrs ago</span>
                                                             </div>
@@ -1832,7 +1832,7 @@
             <!-- Start Footer Area -->
             <footer class="footer-area bg-white text-center rounded-10 rounded-bottom-0">
                 <p class="fs-16 text-body">
-                    © <span class="text-secondary">Fila</span> is Proudly Owned by
+                    © <span class="text-secondary">Feeder</span> is Proudly Owned by
                     <a href="https://envytheme.com/" target="_blank"
                         class="text-decoration-none text-primary">EnvyTheme</a>
                 </p>
