@@ -9,6 +9,8 @@ use App\Http\Middleware\EnsureResellerRegistrationInvitation;
 use Feeder\Core\Authorization\Middleware\PermissionMiddleware;
 use Feeder\Core\Http\Middleware\AuthenticateIntegrationGrant;
 use Feeder\Core\Http\Middleware\AuthenticateIntegrationService;
+use Feeder\Core\Http\Middleware\EnsureIntegrationFeatureEnabled;
+use Feeder\Core\Http\Middleware\ThrottleIntegrationGrant;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -24,6 +26,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'reseller.account.accessible' => EnsureResellerAccountAccessible::class,
             'integration.service_auth' => AuthenticateIntegrationService::class,
             'integration.grant_auth' => AuthenticateIntegrationGrant::class,
+            'integration.feature_enabled' => EnsureIntegrationFeatureEnabled::class,
+            'integration.grant_throttle' => ThrottleIntegrationGrant::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

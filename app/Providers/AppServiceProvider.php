@@ -55,5 +55,21 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('integration-health', function (Request $request) {
             return Limit::perMinute(60)->by('integration-health:'.$request->ip());
         });
+
+        RateLimiter::for('integration-grant', function (Request $request) {
+            $perMinute = max(1, (int) config('feeder.integration.rate_limit_per_minute', 120));
+            $grant = $request->attributes->get('integration_grant');
+            $key = $grant?->uuid ? 'integration-grant:'.$grant->uuid : 'integration-grant-ip:'.$request->ip();
+
+            return Limit::perMinute($perMinute)->by($key)->response(function () {
+                return response()->json([
+                    'error' => [
+                        'code' => 'RATE_LIMITED',
+                        'message' => 'Too many requests for this grant. Retry later.',
+                        'details' => (object) [],
+                    ],
+                ], 429);
+            });
+        });
     }
 }

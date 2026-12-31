@@ -10,6 +10,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DashboardTotalSalesController;
 use App\Http\Controllers\Finance\FinancialOverviewController;
 use App\Http\Controllers\FileProxyController;
+use App\Http\Controllers\Integration\BizBotConnectController;
 use App\Http\Controllers\Integration\SelloraConnectController;
 use App\Http\Controllers\Meeting\MeetingController;
 use App\Http\Controllers\Notification\NotificationController;
@@ -215,6 +216,16 @@ Route::middleware(['auth', 'reseller.account.accessible'])->group(function () {
 
             Route::post('/revoke', [SelloraConnectController::class, 'revoke'])
                 ->name('revoke');
+        });
+
+    Route::prefix('integrations/bizbot')
+        ->name('integrations.bizbot.')
+        ->group(function () {
+            Route::get('/', [BizBotConnectController::class, 'show'])->name('show');
+            Route::post('/issue', [BizBotConnectController::class, 'issue'])->name('issue');
+            Route::post('/rotate', [BizBotConnectController::class, 'rotate'])->name('rotate');
+            Route::post('/revoke-credentials', [BizBotConnectController::class, 'revokeCredentials'])->name('revoke-credentials');
+            Route::post('/revoke-grant', [BizBotConnectController::class, 'revokeGrant'])->name('revoke-grant');
         });
 
     require __DIR__ . '/settlements.php';

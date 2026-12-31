@@ -81,9 +81,9 @@ class IntegrationProductController extends Controller
             ],
             meta: [
                 'pagination' => $result['pagination'],
-                'price_source' => 'ResellerProductPricing::defaultCustomerUnitPrice',
-                'catalog_boundary' => 'reseller_portal_sellable',
-                'stock_exposed' => false,
+                'price_source' => $result['price_source'] ?? 'ResellerProductPricing::defaultCustomerUnitPrice',
+                'catalog_boundary' => $result['catalog_boundary'] ?? 'reseller_portal_sellable',
+                'stock_exposed' => (bool) ($result['stock_exposed'] ?? false),
             ],
         );
     }
@@ -117,7 +117,7 @@ class IntegrationProductController extends Controller
         if ($product === null) {
             return $this->integrationError(
                 $request,
-                IntegrationErrorCode::FORBIDDEN,
+                $grant->hasScope('stock:read') ? IntegrationErrorCode::NOT_FOUND : IntegrationErrorCode::FORBIDDEN,
                 'Product is not available in the granted catalog.',
                 404,
             );
@@ -142,9 +142,11 @@ class IntegrationProductController extends Controller
             $request,
             $product,
             meta: [
-                'price_source' => 'ResellerProductPricing::defaultCustomerUnitPrice',
-                'catalog_boundary' => 'reseller_portal_sellable',
-                'stock_exposed' => false,
+                'price_source' => $grant->hasScope('stock:read')
+                    ? 'storefront_link|locked|suggested_min'
+                    : 'ResellerProductPricing::defaultCustomerUnitPrice',
+                'catalog_boundary' => $grant->hasScope('stock:read') ? 'assigned' : 'reseller_portal_sellable',
+                'stock_exposed' => $grant->hasScope('stock:read'),
             ],
         );
     }
