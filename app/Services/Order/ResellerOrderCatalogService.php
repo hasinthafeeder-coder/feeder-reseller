@@ -275,8 +275,6 @@ class ResellerOrderCatalogService
         ?int $marketId = null,
         ?string $secondaryPhone = null,
     ): array {
-        unset($actor);
-
         $banResult = $this->customerBanService->findBanByRawPhone($rawPhone, $countryId);
         $customer = $banResult['customer'];
 
@@ -295,7 +293,7 @@ class ResellerOrderCatalogService
 
         $history = [];
         if ($customer !== null) {
-            $history = $this->serializeCustomerOrderHistory($customer);
+            $history = $this->serializeCustomerOrderHistory($customer, $actor);
         }
 
         $crib = null;
@@ -500,10 +498,11 @@ class ResellerOrderCatalogService
     /**
      * @return list<array<string, mixed>>
      */
-    private function serializeCustomerOrderHistory(Customer $customer): array
+    private function serializeCustomerOrderHistory(Customer $customer, User $actor): array
     {
         return Order::query()
             ->where('customer_id', $customer->id)
+            ->where('reseller_company_id', (int) $actor->company_id)
             ->with([
                 'items',
                 'resellerCompany',
