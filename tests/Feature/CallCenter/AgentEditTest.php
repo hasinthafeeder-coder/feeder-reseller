@@ -62,7 +62,9 @@ class AgentEditTest extends TestCase
             ->assertSee('0773003001')
             ->assertSee('199012345678')
             ->assertDontSee('AgentUiPreviewData')
-            ->assertDontSee('amali-perera');
+            ->assertDontSee('amali-perera')
+            ->assertSee('data-password-match-feedback="agentEditPasswordMatchFeedback"', false)
+            ->assertSee('assets/js/password-confirmation-feedback.js', false);
     }
 
     public function test_owner_can_update_agent_profile_fields(): void

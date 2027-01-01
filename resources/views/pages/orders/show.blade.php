@@ -933,4 +933,5 @@
         }
     })();
     </script>
+    @include('partials.image-upload-client-validation')
 @endpush

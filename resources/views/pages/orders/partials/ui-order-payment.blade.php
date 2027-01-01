@@ -103,11 +103,15 @@
                         <label class="label fs-14 mb-2" for="bankTransferSlip">Payment proof</label>
                         <input type="file" class="form-control @error('payment_slip') is-invalid @enderror"
                             id="bankTransferSlip" name="payment_slip"
-                            accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" required>
+                            accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" required
+                            data-image-upload-validate
+                            data-allow-pdf="1"
+                            data-image-type-message="Payment proof images must be JPG, PNG, or WEBP files."
+                            data-image-size-message="Payment proof images must be 2 MB or smaller.">
                         @error('payment_slip')
                             <div class="invalid-feedback d-block">{{ $message }}</div>
                         @enderror
-                        <div class="fs-12 text-body mt-1">PDF, JPG, PNG, or WEBP. Max 10 MB.</div>
+                        <div class="fs-12 text-body mt-1">PDF up to 10 MB. JPG, PNG, or WEBP images up to 2 MB. Use a clear payment proof image.</div>
                     </div>
                     <div class="mb-3">
                         <label class="label fs-14 mb-2" for="bankTransferReference">Reference number</label>

@@ -13,6 +13,7 @@ use Feeder\Core\Services\CourierTicket\CourierTicketAttachmentService;
 use Feeder\Core\Services\CourierTicket\CourierTicketEligibilityService;
 use Feeder\Core\Services\CourierTicket\CourierTicketNotificationService;
 use Feeder\Core\Services\CourierTicket\CourierTicketService;
+use App\Rules\MaxImageFileSize;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -86,7 +87,7 @@ class OrderFollowUpController extends Controller
             'issue_type' => ['required', 'string', Rule::in(array_keys(CourierTicketIssueType::options()))],
             'description' => ['nullable', 'string', 'max:5000'],
             'attachments' => ['nullable', 'array', 'max:'.$this->attachments->maxFiles()],
-            'attachments.*' => ['file', 'max:'.$this->attachments->maxFileSizeKb()],
+            'attachments.*' => ['file', 'max:'.$this->attachments->maxFileSizeKb(), new MaxImageFileSize],
         ]);
 
         $ticket = $this->tickets->createTicket(
@@ -143,7 +144,7 @@ class OrderFollowUpController extends Controller
         $validated = $request->validate([
             'body' => ['required', 'string', 'max:5000'],
             'attachments' => ['nullable', 'array', 'max:'.$this->attachments->maxFiles()],
-            'attachments.*' => ['file', 'max:'.$this->attachments->maxFileSizeKb()],
+            'attachments.*' => ['file', 'max:'.$this->attachments->maxFileSizeKb(), new MaxImageFileSize],
         ]);
 
         $this->tickets->addComment(
@@ -176,7 +177,7 @@ class OrderFollowUpController extends Controller
         $validated = $request->validate([
             'reason' => ['required', 'string', 'max:3000'],
             'attachments' => ['nullable', 'array', 'max:'.$this->attachments->maxFiles()],
-            'attachments.*' => ['file', 'max:'.$this->attachments->maxFileSizeKb()],
+            'attachments.*' => ['file', 'max:'.$this->attachments->maxFileSizeKb(), new MaxImageFileSize],
         ]);
 
         $this->tickets->reopenTicket(

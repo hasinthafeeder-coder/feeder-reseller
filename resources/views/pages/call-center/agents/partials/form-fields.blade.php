@@ -102,7 +102,8 @@
                         <div class="password-wrapper position-relative password-container">
                             <input type="password" class="form-control text-secondary password @error('password') is-invalid @enderror" id="agentPassword"
                                 name="password" placeholder="Enter password" autocomplete="new-password"
-                                data-password-input>
+                                data-password-input
+                                data-password-match-password="agentPasswordMatchFeedback">
                             <i class="ri-eye-off-line password-toggle-icon translate-middle-y top-50 position-absolute cursor text-secondary"
                                 style="color: #A9A9C8; font-size: 22px; right: 15px;" data-password-toggle
                                 role="button" tabindex="0" aria-label="Show password"></i>
@@ -116,11 +117,15 @@
                         <div class="password-wrapper position-relative password-container">
                             <input type="password" class="form-control text-secondary password" id="agentPasswordConfirmation"
                                 name="password_confirmation" placeholder="Confirm password" autocomplete="new-password"
-                                data-password-input>
+                                data-password-input
+                                data-password-match-confirmation="agentPasswordMatchFeedback">
                             <i class="ri-eye-off-line password-toggle-icon translate-middle-y top-50 position-absolute cursor text-secondary"
                                 style="color: #A9A9C8; font-size: 22px; right: 15px;" data-password-toggle
                                 role="button" tabindex="0" aria-label="Show confirm password"></i>
                         </div>
+                        <div id="agentPasswordMatchFeedback" class="password-match-feedback"
+                            data-password-match-feedback="agentPasswordMatchFeedback"
+                            hidden aria-live="polite"></div>
                     </div>
                 </div>
             </div>

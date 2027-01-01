@@ -46,6 +46,18 @@ class ResellerCompanyNameRegistrationTest extends TestCase
         $this->assertCompanyNameInputAllowsSpaces((string) $response->getContent());
     }
 
+    public function test_registration_page_includes_password_confirmation_feedback(): void
+    {
+        $response = $this->get('/auth/register?ref='.urlencode($this->invitationRef));
+
+        $response->assertOk();
+        $response->assertSee('data-password-match-feedback="verifyPasswordMatchFeedback"', false);
+        $response->assertSee('data-password-match-password="verifyPasswordMatchFeedback"', false);
+        $response->assertSee('data-password-match-confirmation="verifyPasswordMatchFeedback"', false);
+        $response->assertSee('assets/js/password-confirmation-feedback.js', false);
+        $this->assertPasswordConfirmationFeedbackScript();
+    }
+
     #[DataProvider('validCompanyNames')]
     public function test_company_details_save_accepts_valid_company_names(string $submittedName, string $storedName): void
     {
@@ -148,6 +160,17 @@ class ResellerCompanyNameRegistrationTest extends TestCase
         );
         $this->assertStringContainsString('formData.append(\'name\', companyName.value.trim());', $html);
         $this->assertStringContainsString('companyName.value = companyName.value.trim();', $html);
+    }
+
+    private function assertPasswordConfirmationFeedbackScript(): void
+    {
+        $script = (string) file_get_contents(public_path('assets/js/password-confirmation-feedback.js'));
+
+        $this->assertStringContainsString("var MATCH_MESSAGE = 'Passwords match';", $script);
+        $this->assertStringContainsString("var MISMATCH_MESSAGE = 'Passwords do not match';", $script);
+        $this->assertStringContainsString('passwordValue.length === 0 || confirmationValue.length === 0', $script);
+        $this->assertStringContainsString("passwordInput.addEventListener('input', update);", $script);
+        $this->assertStringContainsString("confirmationInput.addEventListener('input', update);", $script);
     }
 
     private function createRegisteringReseller(): User

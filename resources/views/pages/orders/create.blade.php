@@ -84,5 +84,6 @@
         'duplicateOrders' => $duplicateOrders ?? [],
         'oldItems' => $oldItems ?? [],
     ])
+    @include('partials.image-upload-client-validation')
 @endpush
 @endunless

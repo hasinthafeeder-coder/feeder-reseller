@@ -85,8 +85,13 @@
                     <form action="{{ route('compliance.upload') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         <div class="mb-3">
-                            <label class="form-label">Payment receipt (PDF, JPG, or JPEG, max 10MB)</label>
-                            <input type="file" name="receipt" class="form-control" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" required>
+                            <label class="form-label">Payment receipt (PDF up to 10 MB; JPG or JPEG images up to 2 MB)</label>
+                            <input type="file" name="receipt" class="form-control" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" required
+                                data-image-upload-validate
+                                data-allow-pdf="1"
+                                data-image-allowed-types="image/jpeg"
+                                data-image-type-message="Receipt images must be JPG or JPEG files."
+                                data-image-size-message="Receipt images must be 2 MB or smaller.">
                         </div>
                         <button type="submit" class="btn btn-primary text-white">
                             {{ $latestReceipt ? 'Upload replacement receipt' : 'Upload receipt' }}
@@ -104,3 +109,7 @@
         </form>
     </div>
 @endsection
+
+@push('scripts')
+    @include('partials.image-upload-client-validation')
+@endpush

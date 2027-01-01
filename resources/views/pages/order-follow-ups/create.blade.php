@@ -52,10 +52,16 @@
 
                     <div class="mb-4">
                         <label class="label fs-14 mb-2" for="attachments">
-                            Photo / Evidence Attachments (Optional, up to {{ $maxAttachments }} files, max {{ round($maxAttachmentSizeKb / 1024, 1) }} MB each)
+                            Photo / Evidence Attachments (Optional, up to {{ $maxAttachments }} files. Images max 2 MB each; PDF max {{ round($maxAttachmentSizeKb / 1024, 1) }} MB each)
                         </label>
                         <input type="file" class="form-control @error('attachments') is-invalid @enderror"
-                            id="attachments" name="attachments[]" multiple accept="image/*,.pdf">
+                            id="attachments" name="attachments[]" multiple accept="image/jpeg,image/png,image/webp,image/gif,.pdf"
+                            data-image-upload-validate
+                            data-allow-pdf="1"
+                            data-pdf-max-bytes="{{ $maxAttachmentSizeKb * 1024 }}"
+                            data-image-allowed-types="image/jpeg,image/png,image/webp,image/gif"
+                            data-image-type-message="Attachments must be JPG, PNG, WEBP, GIF, or PDF files."
+                            data-image-size-message="Image attachments must be 2 MB or smaller.">
                         @error('attachments')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
@@ -66,3 +72,7 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    @include('partials.image-upload-client-validation')
+@endpush

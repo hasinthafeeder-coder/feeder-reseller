@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Registration;
 
+use App\Rules\SquareImage;
 use Feeder\Core\Services\CountryRegistrationRuleService;
 use Feeder\Core\Validation\Rules\ValidCountryCustomerCarePhone;
 use Illuminate\Foundation\Http\FormRequest;
@@ -48,7 +49,7 @@ class CompanyDetailsRequest extends FormRequest
                 new ValidCountryCustomerCarePhone($rules),
             ],
             'registration_number' => ['nullable', 'string', 'max:100'],
-            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', new SquareImage('Company logo')],
             'logo_uuid' => ['nullable', 'string', 'size:10'],
             'business_reg_pdf' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
             'business_reg_pdf_uuid' => ['nullable', 'string', 'size:10'],
@@ -65,7 +66,7 @@ class CompanyDetailsRequest extends FormRequest
             'customer_care_phone.required' => 'Customer care number is required.',
             'logo.image' => 'Company logo must be an image.',
             'logo.mimes' => 'Company logo must be a JPG, PNG, or WebP image.',
-            'logo.max' => 'Maximum company logo size is 5MB.',
+            'logo.max' => 'Maximum company logo size is 2 MB.',
             'logo_uuid.size' => 'Invalid company logo reference.',
             'business_reg_pdf.mimes' => 'Business registration document must be a PDF.',
             'business_reg_pdf.max' => 'Maximum business registration document size is 10MB.',

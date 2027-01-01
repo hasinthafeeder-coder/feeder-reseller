@@ -184,7 +184,14 @@
                                     <textarea class="form-control" name="body" rows="3" required placeholder="Write a comment...">{{ old('body') }}</textarea>
                                 </div>
                                 <div class="mb-3">
-                                    <input type="file" class="form-control" name="attachments[]" multiple accept="image/*,.pdf">
+                                    <input type="file" class="form-control" name="attachments[]" multiple accept="image/jpeg,image/png,image/webp,image/gif,.pdf"
+                                        data-image-upload-validate
+                                        data-allow-pdf="1"
+                                        data-pdf-max-bytes="{{ ($maxAttachmentSizeKb ?? 5120) * 1024 }}"
+                                        data-image-allowed-types="image/jpeg,image/png,image/webp,image/gif"
+                                        data-image-type-message="Attachments must be JPG, PNG, WEBP, GIF, or PDF files."
+                                        data-image-size-message="Image attachments must be 2 MB or smaller.">
+                                    <div class="fs-12 text-body mt-1">Images up to 2 MB each. PDF up to {{ round(($maxAttachmentSizeKb ?? 5120) / 1024, 1) }} MB each.</div>
                                 </div>
                                 <button type="submit" class="btn btn-primary text-white">Post Comment</button>
                             </form>
@@ -240,3 +247,7 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    @include('partials.image-upload-client-validation')
+@endpush

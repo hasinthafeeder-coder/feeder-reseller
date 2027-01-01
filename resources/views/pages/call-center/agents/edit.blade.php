@@ -160,7 +160,9 @@
 
                                 placeholder="Enter new password" autocomplete="new-password"
 
-                                data-password-input data-edit-password-source="password">
+                                data-password-input data-edit-password-source="password"
+
+                                data-password-match-password="agentEditPasswordMatchFeedback">
 
                             <i class="ri-eye-off-line password-toggle-icon translate-middle-y top-50 position-absolute cursor text-secondary"
 
@@ -178,7 +180,9 @@
 
                                 placeholder="Confirm new password" autocomplete="new-password"
 
-                                data-password-input data-edit-password-source="password_confirmation">
+                                data-password-input data-edit-password-source="password_confirmation"
+
+                                data-password-match-confirmation="agentEditPasswordMatchFeedback">
 
                             <i class="ri-eye-off-line password-toggle-icon translate-middle-y top-50 position-absolute cursor text-secondary"
 
@@ -187,6 +191,12 @@
                                 role="button" tabindex="0" aria-label="Show confirm password"></i>
 
                         </div>
+
+                        <div id="agentEditPasswordMatchFeedback" class="password-match-feedback"
+
+                            data-password-match-feedback="agentEditPasswordMatchFeedback"
+
+                            hidden aria-live="polite"></div>
 
                     </div>
 
@@ -215,6 +225,8 @@
 
 
 @push('scripts')
+
+    <script src="{{ asset('assets/js/password-confirmation-feedback.js') }}"></script>
 
     <script>
 

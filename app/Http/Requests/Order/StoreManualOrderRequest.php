@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Order;
 
 use App\Rules\MaxDigitCount;
+use App\Rules\MaxImageFileSize;
 use App\Services\Order\ResellerManualOrderService;
 use Feeder\Core\Enums\OrderPaymentMethod;
 use Illuminate\Foundation\Http\FormRequest;
@@ -104,6 +105,7 @@ class StoreManualOrderRequest extends FormRequest
                 'file',
                 'mimes:jpg,jpeg,png,webp,pdf',
                 'max:10240',
+                new MaxImageFileSize,
             ],
             'reference_number' => [
                 'nullable',

@@ -57,6 +57,7 @@
 @endsection
 
 @push('scripts')
+    <script src="{{ asset('assets/js/password-confirmation-feedback.js') }}"></script>
     <script>
         @include('pages.call-center.agents.partials.form-scripts')
     </script>

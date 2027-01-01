@@ -65,8 +65,15 @@ class RegistrationUploadRequest extends FormRequest
                     $validator->errors()->add('file', 'File must be a JPG, PNG, or WebP image.');
                 }
 
-                if ($file->getSize() > (5120 * 1024)) {
-                    $validator->errors()->add('file', 'Maximum file size is 5MB.');
+                if ($file->getSize() > (2048 * 1024)) {
+                    $validator->errors()->add('file', 'Maximum file size is 2 MB.');
+                }
+
+                $path = $file->getRealPath();
+                $size = is_string($path) && $path !== '' ? @getimagesize($path) : false;
+
+                if ($size === false || (int) $size[0] !== (int) $size[1]) {
+                    $validator->errors()->add('file', 'Company logo must use a 1:1 square aspect ratio.');
                 }
 
                 return;

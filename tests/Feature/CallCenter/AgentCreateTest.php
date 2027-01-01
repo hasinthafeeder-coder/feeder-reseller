@@ -48,6 +48,17 @@ class AgentCreateTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_create_form_includes_password_confirmation_feedback(): void
+    {
+        $owner = $this->createOwner();
+
+        $this->actingAs($owner)
+            ->get(route('ui.call-center.agents.create'))
+            ->assertOk()
+            ->assertSee('data-password-match-feedback="agentPasswordMatchFeedback"', false)
+            ->assertSee('assets/js/password-confirmation-feedback.js', false);
+    }
+
     public function test_owner_can_create_agent_with_identity_profile_and_hashed_password(): void
     {
         $owner = $this->createOwner();

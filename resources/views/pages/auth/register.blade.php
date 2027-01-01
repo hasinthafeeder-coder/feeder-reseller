@@ -79,6 +79,7 @@
             transition: all .2s ease;
             background: transparent !important;
             box-shadow: none !important;
+            opacity: 1;
         }
 
         .wizard-step.active-step .step-number,
@@ -263,8 +264,46 @@
             display: block;
         }
 
+        .upload-box-guide {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 18px 16px 52px;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .upload-empty-state {
+            width: 100%;
+            max-width: 280px;
+        }
+
+        .upload-box-guide .view-guidelines-link {
+            pointer-events: auto;
+        }
+
         .upload-square.has-preview .upload-empty-state {
             display: none;
+        }
+
+        .upload-square.has-preview .upload-box-guide {
+            justify-content: flex-end;
+            padding-bottom: 16px;
+        }
+
+        .upload-square.is-upload-locked .upload-chip {
+            opacity: 0.55;
+            pointer-events: none;
+        }
+
+        .upload-square.is-upload-locked .upload-chip input {
+            cursor: not-allowed;
+            pointer-events: none;
         }
 
         .upload-square.has-preview .upload-overlay {
@@ -462,7 +501,7 @@
             }
 
             .upload-square {
-                max-height: 320px;
+                max-height: 360px;
             }
         }
 
@@ -634,6 +673,80 @@
             box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
             color: #ffb39f;
         }
+
+        .wizard-tabs2 .nav-link.is-locked {
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .wizard-tabs2 .nav-link.is-locked .text-start {
+            opacity: 0.72;
+        }
+
+        .wizard-tabs2 .nav-link.is-locked .step-number,
+        #mobileStepNumber {
+            opacity: 1;
+        }
+
+        .upload-guidance,
+        .view-guidelines-link {
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .upload-guidance {
+            margin-top: 8px;
+            color: #64748b;
+        }
+
+        .view-guidelines-link {
+            display: inline-block;
+            color: #EF4923;
+            text-decoration: underline;
+            font-weight: 500;
+        }
+
+        .guideline-image-modal .modal-dialog {
+            max-width: min(960px, calc(100vw - 24px));
+            margin: 12px auto;
+        }
+
+        .guideline-image-modal .modal-content {
+            position: relative;
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+            outline: 0;
+        }
+
+        .guideline-image-modal img {
+            display: block;
+            width: 100%;
+            max-height: calc(100vh - 24px);
+            object-fit: contain;
+        }
+
+        .guideline-image-modal-close {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 2;
+            width: 36px;
+            height: 36px;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.72);
+            color: #fff;
+            font-size: 24px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        [data-theme="dark"] .upload-guidance {
+            color: #94a3b8;
+        }
     </style>
 
     <link rel="stylesheet" href="{{ asset('assets/css/feeder-theme.css') }}">
@@ -781,7 +894,8 @@
                                                     <i class="ri-lock-password-line input-icon"></i>
                                                     <input id="passwordInput" name="password" type="password"
                                                         class="form-control text-dark h-55 form-control-icon"
-                                                        placeholder="Create password">
+                                                        placeholder="Create password"
+                                                        data-password-match-password="verifyPasswordMatchFeedback">
                                                     <button type="button" class="password-toggle-btn"
                                                         data-password-target="#passwordInput"
                                                         aria-label="Toggle password">
@@ -799,7 +913,8 @@
                                                     <input id="verifyPasswordInput" name="password_confirmation"
                                                         type="password"
                                                         class="form-control text-dark h-55 form-control-icon"
-                                                        placeholder="Re-enter password">
+                                                        placeholder="Re-enter password"
+                                                        data-password-match-confirmation="verifyPasswordMatchFeedback">
                                                     <button type="button" class="password-toggle-btn"
                                                         data-password-target="#verifyPasswordInput"
                                                         aria-label="Toggle verify password">
@@ -807,13 +922,16 @@
                                                     </button>
                                                 </div>
                                                 <div id="verifyPasswordInputError" class="field-error"></div>
+                                                <div id="verifyPasswordMatchFeedback" class="password-match-feedback"
+                                                    data-password-match-feedback="verifyPasswordMatchFeedback"
+                                                    hidden aria-live="polite"></div>
                                             </div>
                                         </div>
                                         <div class="col-lg-12">
                                             <div class="form-group d-flex step-actions flex-wrap">
                                                 <button type="button" id="activateStep2Btn"
                                                     class="btn btn-primary py-3 px-5 fw-semibold text-white step-next-wrap"
-                                                    data-bs-toggle="tab" data-bs-target="#step2-tab-pane" disabled>
+                                                    disabled>
                                                     Next
                                                 </button>
                                             </div>
@@ -902,7 +1020,7 @@
                                                     <div class="form-group mb-4">
                                                         <label class="label fs-16">Personal Image Upload (1:1)
                                                             *</label>
-                                                        <div class="upload-square" id="personalImageUploadBox">
+                                                        <div class="upload-square is-upload-locked" id="personalImageUploadBox">
                                                             <img id="personalImagePreview"
                                                                 alt="Personal image preview">
                                                             <div class="upload-overlay">
@@ -910,22 +1028,29 @@
                                                                     <i class="ri-upload-2-line"></i>
                                                                     <span>Upload image</span>
                                                                     <input id="personalImageInput" name="profile_photo"
-                                                                        type="file" accept="image/jpeg,image/png,image/webp">
+                                                                        type="file" accept="image/jpeg,image/png,image/webp"
+                                                                        disabled tabindex="-1" aria-disabled="true">
                                                                 </div>
                                                             </div>
-                                                            <div
-                                                                class="upload-empty-state text-center p-3 position-absolute top-50 start-50 translate-middle w-100">
-                                                                <i class="ri-image-add-line fs-32 d-block mb-2"
-                                                                    style="color: #EF4923;"></i>
-                                                                <h5 class="mb-1 fs-16 fw-semibold">Upload square
-                                                                    image</h5>
-                                                                <p class="mb-0 text-gray-light fs-14">Preview
-                                                                    appears
-                                                                    instantly after upload</p>
+                                                            <div class="upload-box-guide">
+                                                                <div class="upload-empty-state text-center">
+                                                                    <i class="ri-image-add-line fs-32 d-block mb-2"
+                                                                        style="color: #EF4923;"></i>
+                                                                    <h5 class="mb-1 fs-16 fw-semibold">Upload square
+                                                                        image</h5>
+                                                                    <p class="mb-0 text-gray-light fs-14">Preview
+                                                                        appears
+                                                                        instantly after upload</p>
+                                                                </div>
+                                                                @include('pages.auth.partials.view-guidelines-link', ['modalId' => 'personalPhotoGuidelineModal'])
                                                             </div>
                                                             <span class="upload-saved-label">Photo saved</span>
                                                         </div>
                                                         <div id="personalImageInputError" class="field-error"></div>
+                                                        <p class="upload-guidance mb-0">
+                                                            JPG, PNG, or WebP. Maximum file size 2 MB. Square 1:1 aspect ratio.
+                                                            Recommended dimensions: 512 × 512 pixels.
+                                                        </p>
                                                     </div>
                                                 </div>
                                             </div>
@@ -935,10 +1060,10 @@
                                             <div class="form-group d-flex gap-3">
                                                 <button type="button"
                                                     class="btn btn-primary bg-primary bg-opacity-10 text-primary py-3 px-5 fw-semibold border-0"
-                                                    data-bs-toggle="tab"
-                                                    data-bs-target="#step1-tab-pane">Back</button>
+                                                    data-registration-back="1">Back</button>
                                                 <button type="button" id="saveStep2Btn"
-                                                    class="btn btn-primary py-3 px-5 fw-semibold text-white">Next</button>
+                                                    class="btn btn-primary py-3 px-5 fw-semibold text-white"
+                                                    data-registration-next="3">Next</button>
                                             </div>
                                         </div>
                                     </div>
@@ -1028,29 +1153,36 @@
                                                 <div class="col-lg-12">
                                                     <div class="form-group mb-4">
                                                         <label class="label fs-16">Upload Company Logo (1:1) *</label>
-                                                        <div class="upload-square" id="companyLogoUploadBox">
+                                                        <div class="upload-square is-upload-locked" id="companyLogoUploadBox">
                                                             <img id="companyLogoPreview" alt="Company logo preview">
                                                             <div class="upload-overlay">
                                                                 <div class="upload-chip">
                                                                     <i class="ri-upload-2-line"></i>
                                                                     <span>Upload logo</span>
                                                                     <input id="companyLogoInput" name="logo" type="file"
-                                                                        accept="image/jpeg,image/png,image/webp">
+                                                                        accept="image/jpeg,image/png,image/webp"
+                                                                        disabled tabindex="-1" aria-disabled="true">
                                                                 </div>
                                                             </div>
-                                                            <div
-                                                                class="upload-empty-state text-center p-3 position-absolute top-50 start-50 translate-middle w-100">
-                                                                <i class="ri-gallery-upload-line fs-32 d-block mb-2"
-                                                                    style="color: #EF4923;"></i>
-                                                                <h5 class="mb-1 fs-16 fw-semibold">Upload company
-                                                                    logo</h5>
-                                                                <p class="mb-0 text-gray-light fs-14">Square
-                                                                    preview shown
-                                                                    immediately</p>
+                                                            <div class="upload-box-guide">
+                                                                <div class="upload-empty-state text-center">
+                                                                    <i class="ri-gallery-upload-line fs-32 d-block mb-2"
+                                                                        style="color: #EF4923;"></i>
+                                                                    <h5 class="mb-1 fs-16 fw-semibold">Upload company
+                                                                        logo</h5>
+                                                                    <p class="mb-0 text-gray-light fs-14">Square
+                                                                        preview shown
+                                                                        immediately</p>
+                                                                </div>
+                                                                @include('pages.auth.partials.view-guidelines-link', ['modalId' => 'companyLogoGuidelineModal'])
                                                             </div>
                                                             <span class="upload-saved-label">Logo saved</span>
                                                         </div>
                                                         <div id="companyLogoInputError" class="field-error"></div>
+                                                        <p class="upload-guidance mb-0">
+                                                            JPG, PNG, or WebP. Maximum file size 2 MB. Square 1:1 aspect ratio.
+                                                            Recommended dimensions: 512 × 512 pixels.
+                                                        </p>
                                                     </div>
                                                 </div>
                                             </div>
@@ -1060,10 +1192,10 @@
                                             <div class="form-group d-flex gap-3">
                                                 <button type="button"
                                                     class="btn btn-primary bg-primary bg-opacity-10 text-primary py-3 px-5 fw-semibold border-0"
-                                                    data-bs-toggle="tab"
-                                                    data-bs-target="#step2-tab-pane">Back</button>
+                                                    data-registration-back="2">Back</button>
                                                 <button type="button" id="saveStep3Btn"
-                                                    class="btn btn-primary py-3 px-5 fw-semibold text-white">Next</button>
+                                                    class="btn btn-primary py-3 px-5 fw-semibold text-white"
+                                                    data-registration-next="4">Next</button>
                                             </div>
                                         </div>
                                     </div>
@@ -1171,8 +1303,7 @@
                                             <div class="form-group d-flex gap-3">
                                                 <button type="button"
                                                     class="btn btn-primary bg-primary bg-opacity-10 text-primary py-3 px-5 fw-semibold border-0"
-                                                    data-bs-toggle="tab"
-                                                    data-bs-target="#step3-tab-pane">Back</button>
+                                                    data-registration-back="3">Back</button>
                                                 <button type="button" id="completeRegistrationBtn"
                                                     class="btn btn-primary py-3 px-5 fw-semibold text-white">Submit</button>
                                             </div>
@@ -1209,6 +1340,8 @@
         <span class="material-symbols-outlined" id="authThemeIcon" aria-hidden="true">dark_mode</span>
     </button>
 
+    @include('pages.auth.partials.guideline-image-modals')
+
     <!-- Link Of JS File -->
     <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('assets/js/sidebar-menu.js') }}"></script>
@@ -1227,6 +1360,8 @@
     <script src="{{ asset('assets/js/custom/echarts.js') }}"></script>
     <script src="{{ asset('assets/js/custom/maps.js') }}"></script>
     <script src="{{ asset('assets/js/custom/custom.js') }}"></script>
+    <script src="{{ asset('assets/js/password-confirmation-feedback.js') }}"></script>
+    <script src="{{ asset('assets/js/image-upload-validation.js') }}"></script>
     @include('feeder::branding.scripts')
 
     <script>
@@ -1388,8 +1523,35 @@
                     pane.classList.toggle('active', visible);
                 });
 
+                syncStepTabAvailability(activeIndex);
                 syncMobileSummary(activeIndex);
                 syncContainerHeight();
+            }
+
+            function currentRegistrationStep() {
+                const activePaneIndex = stepPanes.findIndex((pane) => pane.classList.contains('active'));
+
+                return activePaneIndex >= 0 ? activePaneIndex + 1 : 1;
+            }
+
+            function goToRegistrationStep(stepIndex) {
+                const button = stepButtons[stepIndex - 1];
+
+                if (!button) {
+                    return;
+                }
+
+                bootstrap.Tab.getOrCreateInstance(button).show();
+                setStepState(stepIndex);
+            }
+
+            function syncStepTabAvailability(activeIndex) {
+                stepButtons.forEach((button, index) => {
+                    const locked = index + 1 > activeIndex;
+                    button.classList.toggle('is-locked', locked);
+                    button.setAttribute('aria-disabled', locked ? 'true' : 'false');
+                    button.setAttribute('tabindex', locked ? '-1' : '0');
+                });
             }
 
             function buildRequestError(payload) {
@@ -1958,6 +2120,9 @@
                 verifyPasswordInput.value = '';
                 clearFieldError(passwordInput);
                 clearFieldError(verifyPasswordInput);
+                if (typeof window.refreshPasswordConfirmationFeedback === 'function') {
+                    window.refreshPasswordConfirmationFeedback();
+                }
             }
 
             function persistRegistrationUuid(uuid) {
@@ -2237,7 +2402,7 @@
                 return true;
             }
 
-            function validateProfilePhotoField() {
+            async function validateProfilePhotoField() {
                 const hasNewPhoto = personalImageInput.files && personalImageInput.files[0];
 
                 if (!hasNewPhoto && !profilePhotoUuid) {
@@ -2246,16 +2411,15 @@
                 }
 
                 if (hasNewPhoto) {
-                    const file = personalImageInput.files[0];
-                    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+                    const errorMessage = await window.FeederImageUpload.validateImageFile(personalImageInput.files[0], {
+                        typeMessage: 'Profile photo must be a JPG, PNG, or WebP image.',
+                        sizeMessage: 'Maximum profile photo size is 2 MB.',
+                        ratioMessage: 'Profile photo must use a 1:1 square aspect ratio.',
+                        requireSquare: true
+                    });
 
-                    if (!allowedTypes.includes(file.type)) {
-                        setFieldError(personalImageInput, 'Profile photo must be a JPG, PNG, or WebP image.');
-                        return false;
-                    }
-
-                    if (file.size > 5 * 1024 * 1024) {
-                        setFieldError(personalImageInput, 'Maximum profile photo size is 5MB.');
+                    if (errorMessage) {
+                        setFieldError(personalImageInput, errorMessage);
                         return false;
                     }
                 }
@@ -2264,13 +2428,13 @@
                 return true;
             }
 
-            function validateStepTwoForm() {
+            async function validateStepTwoForm() {
                 address.value = address.value.trim();
                 const firstNameValid = validateFirstNameField();
                 const lastNameValid = validateLastNameField();
                 const addressValid = validateAddressField();
                 const nicValid = validateNicField();
-                const photoValid = validateProfilePhotoField();
+                const photoValid = await validateProfilePhotoField();
 
                 return firstNameValid && lastNameValid && addressValid && nicValid && photoValid;
             }
@@ -2400,7 +2564,7 @@
                 return true;
             }
 
-            function validateCompanyLogoField() {
+            async function validateCompanyLogoField() {
                 const hasNewLogo = companyLogoInput.files && companyLogoInput.files[0];
 
                 if (!hasNewLogo && !companyLogoUuid) {
@@ -2409,16 +2573,15 @@
                 }
 
                 if (hasNewLogo) {
-                    const file = companyLogoInput.files[0];
-                    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+                    const errorMessage = await window.FeederImageUpload.validateImageFile(companyLogoInput.files[0], {
+                        typeMessage: 'Company logo must be a JPG, PNG, or WebP image.',
+                        sizeMessage: 'Maximum company logo size is 2 MB.',
+                        ratioMessage: 'Company logo must use a 1:1 square aspect ratio.',
+                        requireSquare: true
+                    });
 
-                    if (!allowedTypes.includes(file.type)) {
-                        setFieldError(companyLogoInput, 'Company logo must be a JPG, PNG, or WebP image.');
-                        return false;
-                    }
-
-                    if (file.size > 5 * 1024 * 1024) {
-                        setFieldError(companyLogoInput, 'Maximum company logo size is 5MB.');
+                    if (errorMessage) {
+                        setFieldError(companyLogoInput, errorMessage);
                         return false;
                     }
                 }
@@ -2455,13 +2618,13 @@
                 return true;
             }
 
-            function validateStepThreeForm() {
+            async function validateStepThreeForm() {
                 companyName.value = companyName.value.trim();
                 companyAddress.value = companyAddress.value.trim();
                 const nameValid = validateCompanyNameField();
                 const addressValid = validateCompanyAddressField();
                 const phoneValid = validateCustomerCarePhoneField();
-                const logoValid = validateCompanyLogoField();
+                const logoValid = await validateCompanyLogoField();
                 const brValid = validateBusinessRegPdfField();
 
                 return nameValid && addressValid && phoneValid && logoValid && brValid;
@@ -2569,10 +2732,33 @@
                 reader.readAsDataURL(file);
             }
 
+            document.addEventListener('click', function(event) {
+                const button = event.target.closest('#myTabstep2 .nav-link');
+
+                if (!button) {
+                    return;
+                }
+
+                const targetStep = Number(button.getAttribute('data-step-index')) || 1;
+
+                if (targetStep > currentRegistrationStep()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    event.stopImmediatePropagation();
+                }
+            }, true);
+
             stepButtons.forEach((button) => {
                 button.addEventListener('shown.bs.tab', function() {
                     const index = Number(button.getAttribute('data-step-index')) || 1;
                     setStepState(index);
+                });
+            });
+
+            document.querySelectorAll('[data-registration-back]').forEach((button) => {
+                button.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    goToRegistrationStep(Number(button.getAttribute('data-registration-back')) || 1);
                 });
             });
 
@@ -2803,131 +2989,93 @@
             nic.addEventListener('input', validateNicField);
             nic.addEventListener('blur', validateNicField);
 
-            if (saveStep2Btn) {
-                saveStep2Btn.addEventListener('click', async function() {
-                    clearStepTwoValidation();
+            async function savePersonalDetails() {
+                const formData = new FormData();
+                formData.append('user_uuid', registeringUserUuid);
+                formData.append('first_name', firstName.value.trim());
+                formData.append('last_name', lastName.value.trim());
+                formData.append('address', address.value.trim());
+                formData.append('nic', nic.value.trim().toUpperCase());
 
+                const hasNewPhoto = personalImageInput.files && personalImageInput.files[0];
+
+                if (hasNewPhoto) {
+                    formData.append('profile_photo', personalImageInput.files[0]);
+                } else if (profilePhotoUuid) {
+                    formData.append('profile_photo_uuid', profilePhotoUuid);
+                }
+
+                const response = await postRegistrationForm('{{ route('reseller.registration.personal') }}', formData);
+
+                if (response.profile?.profile_photo) {
+                    applySavedProfilePhoto(response.profile.profile_photo);
+                }
+            }
+
+            async function saveCompanyDetails() {
+                const formData = new FormData();
+                formData.append('user_uuid', registeringUserUuid);
+                formData.append('name', companyName.value.trim());
+                formData.append('address', companyAddress.value.trim());
+                formData.append('customer_care_phone', customerCarePhone.value.trim());
+
+                if (companyRegNumber && companyRegNumber.value.trim()) {
+                    formData.append('registration_number', companyRegNumber.value.trim());
+                }
+
+                const hasNewLogo = companyLogoInput.files && companyLogoInput.files[0];
+                const hasNewBr = brPdfInput && brPdfInput.files && brPdfInput.files[0];
+
+                if (hasNewLogo) {
+                    formData.append('logo', companyLogoInput.files[0]);
+                } else if (companyLogoUuid) {
+                    formData.append('logo_uuid', companyLogoUuid);
+                }
+
+                if (hasNewBr) {
+                    formData.append('business_reg_pdf', brPdfInput.files[0]);
+                } else if (businessRegPdfUuid) {
+                    formData.append('business_reg_pdf_uuid', businessRegPdfUuid);
+                }
+
+                const response = await postRegistrationForm('{{ route('reseller.registration.company') }}', formData);
+
+                if (response.company?.logo_uuid) {
+                    applySavedCompanyLogo(response.company.logo_uuid);
+                }
+
+                if (response.company?.business_reg_pdf_uuid) {
+                    applySavedBusinessRegPdf(response.company.business_reg_pdf_uuid);
+                }
+            }
+
+            function focusFirstInvalidField(fields) {
+                const invalidField = fields.find((field) => field && field.classList.contains('is-invalid'));
+
+                if (invalidField) {
+                    invalidField.focus();
+                }
+            }
+
+            if (saveStep2Btn) {
+                saveStep2Btn.addEventListener('click', function() {
                     if (!registeringUserUuid) {
                         alert('Please complete Step 1 first.');
                         return;
                     }
 
-                    if (!validateStepTwoForm()) {
-                        if (firstName.classList.contains('is-invalid')) {
-                            firstName.focus();
-                        } else if (lastName.classList.contains('is-invalid')) {
-                            lastName.focus();
-                        } else if (address.classList.contains('is-invalid')) {
-                            address.focus();
-                        } else if (nic.classList.contains('is-invalid')) {
-                            nic.focus();
-                        }
-
-                        return;
-                    }
-
-                    saveStep2Btn.disabled = true;
-
-                    try {
-                        const formData = new FormData();
-                        formData.append('user_uuid', registeringUserUuid);
-                        formData.append('first_name', firstName.value.trim());
-                        formData.append('last_name', lastName.value.trim());
-                        formData.append('address', address.value.trim());
-                        formData.append('nic', nic.value.trim().toUpperCase());
-
-                        const hasNewPhoto = personalImageInput.files && personalImageInput.files[0];
-
-                        if (hasNewPhoto) {
-                            formData.append('profile_photo', personalImageInput.files[0]);
-                        } else if (profilePhotoUuid) {
-                            formData.append('profile_photo_uuid', profilePhotoUuid);
-                        }
-
-                        const response = await postRegistrationForm('{{ route('reseller.registration.personal') }}', formData);
-
-                        if (response.profile?.profile_photo) {
-                            applySavedProfilePhoto(response.profile.profile_photo);
-                        }
-
-                        bootstrap.Tab.getOrCreateInstance(document.getElementById('step3-tab')).show();
-                        setStepState(3);
-                    } catch (error) {
-                        applyStepTwoServerErrors(error.payload);
-                        alert(error.message);
-                    } finally {
-                        saveStep2Btn.disabled = false;
-                    }
+                    goToRegistrationStep(3);
                 });
             }
 
             if (saveStep3Btn) {
-                saveStep3Btn.addEventListener('click', async function() {
-                    clearStepThreeValidation();
-
+                saveStep3Btn.addEventListener('click', function() {
                     if (!registeringUserUuid) {
                         alert('Please complete previous steps first.');
                         return;
                     }
 
-                    if (!validateStepThreeForm()) {
-                        if (companyName.classList.contains('is-invalid')) {
-                            companyName.focus();
-                        } else if (companyAddress.classList.contains('is-invalid')) {
-                            companyAddress.focus();
-                        } else if (customerCarePhone.classList.contains('is-invalid')) {
-                            customerCarePhone.focus();
-                        }
-
-                        return;
-                    }
-
-                    saveStep3Btn.disabled = true;
-
-                    try {
-                        const formData = new FormData();
-                        formData.append('user_uuid', registeringUserUuid);
-                        formData.append('name', companyName.value.trim());
-                        formData.append('address', companyAddress.value.trim());
-                        formData.append('customer_care_phone', customerCarePhone.value.trim());
-
-                        if (companyRegNumber && companyRegNumber.value.trim()) {
-                            formData.append('registration_number', companyRegNumber.value.trim());
-                        }
-
-                        const hasNewLogo = companyLogoInput.files && companyLogoInput.files[0];
-                        const hasNewBr = brPdfInput && brPdfInput.files && brPdfInput.files[0];
-
-                        if (hasNewLogo) {
-                            formData.append('logo', companyLogoInput.files[0]);
-                        } else if (companyLogoUuid) {
-                            formData.append('logo_uuid', companyLogoUuid);
-                        }
-
-                        if (hasNewBr) {
-                            formData.append('business_reg_pdf', brPdfInput.files[0]);
-                        } else if (businessRegPdfUuid) {
-                            formData.append('business_reg_pdf_uuid', businessRegPdfUuid);
-                        }
-
-                        const response = await postRegistrationForm('{{ route('reseller.registration.company') }}', formData);
-
-                        if (response.company?.logo_uuid) {
-                            applySavedCompanyLogo(response.company.logo_uuid);
-                        }
-
-                        if (response.company?.business_reg_pdf_uuid) {
-                            applySavedBusinessRegPdf(response.company.business_reg_pdf_uuid);
-                        }
-
-                        bootstrap.Tab.getOrCreateInstance(document.getElementById('step4-tab')).show();
-                        setStepState(4);
-                    } catch (error) {
-                        applyStepThreeServerErrors(error.payload);
-                        alert(error.message);
-                    } finally {
-                        saveStep3Btn.disabled = false;
-                    }
+                    goToRegistrationStep(4);
                 });
             }
 
@@ -2992,6 +3140,21 @@
                         return;
                     }
 
+                    clearStepTwoValidation();
+                    clearStepThreeValidation();
+
+                    if (!(await validateStepTwoForm())) {
+                        goToRegistrationStep(2);
+                        focusFirstInvalidField([firstName, lastName, address, nic, personalImageInput]);
+                        return;
+                    }
+
+                    if (!(await validateStepThreeForm())) {
+                        goToRegistrationStep(3);
+                        focusFirstInvalidField([companyName, companyAddress, customerCarePhone, companyLogoInput, brPdfInput]);
+                        return;
+                    }
+
                     const selectedBank = bankCombobox ? bankCombobox.getSelected() : null;
                     const selectedBranch = branchCombobox ? branchCombobox.getSelected() : null;
 
@@ -3008,6 +3171,22 @@
 
                     completeRegistrationBtn.disabled = true;
                     try {
+                        try {
+                            await savePersonalDetails();
+                        } catch (error) {
+                            applyStepTwoServerErrors(error.payload);
+                            goToRegistrationStep(2);
+                            throw error;
+                        }
+
+                        try {
+                            await saveCompanyDetails();
+                        } catch (error) {
+                            applyStepThreeServerErrors(error.payload);
+                            goToRegistrationStep(3);
+                            throw error;
+                        }
+
                         await postRegistration('{{ route('reseller.registration.bank') }}', {
                             user_uuid: registeringUserUuid,
                             account_name: accountName.value.trim(),
@@ -3044,9 +3223,42 @@
                 });
             });
 
-            personalImageInput.addEventListener('change', function() {
+            function unlockGuidelineImageUpload(input, box) {
+                if (!input || !box) {
+                    return;
+                }
+
+                input.disabled = false;
+                input.removeAttribute('tabindex');
+                input.setAttribute('aria-disabled', 'false');
+                box.classList.remove('is-upload-locked');
+            }
+
+            document.getElementById('personalPhotoGuidelineModal')?.addEventListener('shown.bs.modal', function() {
+                unlockGuidelineImageUpload(personalImageInput, personalImageUploadBox);
+            });
+
+            document.getElementById('companyLogoGuidelineModal')?.addEventListener('shown.bs.modal', function() {
+                unlockGuidelineImageUpload(companyLogoInput, companyLogoUploadBox);
+            });
+
+            personalImageInput.addEventListener('change', async function() {
+                if (personalImageInput.disabled) {
+                    personalImageInput.value = '';
+                    return;
+                }
+
+                const isValid = await validateProfilePhotoField();
+
+                if (!isValid && personalImageInput.files && personalImageInput.files[0]) {
+                    const errorMessage = document.getElementById('personalImageInputError').textContent;
+                    personalImageInput.value = '';
+                    updatePreview(personalImageInput, personalImagePreview, personalImageUploadBox);
+                    setFieldError(personalImageInput, errorMessage);
+                    return;
+                }
+
                 updatePreview(personalImageInput, personalImagePreview, personalImageUploadBox);
-                validateProfilePhotoField();
             });
 
             [companyName, companyAddress].forEach((field) => {
@@ -3072,9 +3284,23 @@
             customerCarePhone.addEventListener('input', validateCustomerCarePhoneField);
             customerCarePhone.addEventListener('blur', validateCustomerCarePhoneField);
 
-            companyLogoInput.addEventListener('change', function() {
+            companyLogoInput.addEventListener('change', async function() {
+                if (companyLogoInput.disabled) {
+                    companyLogoInput.value = '';
+                    return;
+                }
+
+                const isValid = await validateCompanyLogoField();
+
+                if (!isValid && companyLogoInput.files && companyLogoInput.files[0]) {
+                    const errorMessage = document.getElementById('companyLogoInputError').textContent;
+                    companyLogoInput.value = '';
+                    updatePreview(companyLogoInput, companyLogoPreview, companyLogoUploadBox);
+                    setFieldError(companyLogoInput, errorMessage);
+                    return;
+                }
+
                 updatePreview(companyLogoInput, companyLogoPreview, companyLogoUploadBox);
-                validateCompanyLogoField();
             });
 
             if (brPdfInput) {

@@ -142,6 +142,23 @@ class OrderFollowUpTicketTest extends TestCase
         $this->assertSame(2, CourierTicket::query()->where('order_id', $order->id)->count());
     }
 
+    public function test_follow_up_image_attachment_rejects_files_larger_than_two_megabytes(): void
+    {
+        [$courier, $service] = $this->createCourierAndService('SizeTestCourier');
+        $reseller = $this->createResellerUser();
+        $order = $this->createOrder($reseller, OrderStatus::DISPATCHED, $courier, $service, 'TRK-SIZE-1');
+
+        $this->actingAs($reseller)
+            ->from(route('order-follow-ups.create', $order->uuid))
+            ->post(route('order-follow-ups.store', $order->uuid), [
+                'issue_type' => CourierTicketIssueType::MISSING_ORDER->value,
+                'description' => 'Parcel has not arrived for 5 days.',
+                'attachments' => [UploadedFile::fake()->image('proof.jpg')->size(2049)],
+            ])
+            ->assertRedirect(route('order-follow-ups.create', $order->uuid))
+            ->assertSessionHasErrors('attachments.0');
+    }
+
     public function test_reseller_can_reopen_and_accept_resolution_and_other_company_is_blocked(): void
     {
         [$courier, $service] = $this->createCourierAndService('ConfirmCourier');

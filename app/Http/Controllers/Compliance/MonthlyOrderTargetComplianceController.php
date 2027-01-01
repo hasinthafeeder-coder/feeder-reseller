@@ -39,7 +39,7 @@ class MonthlyOrderTargetComplianceController extends Controller
         $user->loadMissing('company');
 
         $request->validate([
-            'receipt' => ['required', 'file', 'max:10240'],
+            'receipt' => ['required', 'file', 'mimes:pdf,jpg,jpeg', 'max:10240', new \App\Rules\MaxImageFileSize],
         ]);
 
         $obligation = $user->company

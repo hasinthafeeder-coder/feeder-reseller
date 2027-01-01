@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Registration;
 
+use App\Rules\SquareImage;
 use Feeder\Core\Services\CountryRegistrationRuleService;
 use Feeder\Core\Validation\Rules\ValidCountryIdentityDocument;
 use Illuminate\Foundation\Http\FormRequest;
@@ -43,7 +44,7 @@ class PersonalDetailsRequest extends FormRequest
                 new ValidCountryIdentityDocument($rules),
             ],
             'address' => ['required', 'string', 'max:500'],
-            'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', new SquareImage('Profile photo')],
             'profile_photo_uuid' => ['nullable', 'string', 'size:10'],
         ];
     }
@@ -59,7 +60,7 @@ class PersonalDetailsRequest extends FormRequest
             'address.required' => 'Residential address is required.',
             'profile_photo.image' => 'Profile photo must be an image.',
             'profile_photo.mimes' => 'Profile photo must be a JPG, PNG, or WebP image.',
-            'profile_photo.max' => 'Maximum profile photo size is 5MB.',
+            'profile_photo.max' => 'Maximum profile photo size is 2 MB.',
             'profile_photo_uuid.size' => 'Invalid profile photo reference.',
         ];
     }
