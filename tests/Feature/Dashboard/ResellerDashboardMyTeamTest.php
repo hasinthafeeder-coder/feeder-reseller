@@ -82,7 +82,7 @@ class ResellerDashboardMyTeamTest extends TestCase
             $summary['active_members'] + $summary['inactive_members']
         );
         $this->assertSame(
-            route('reseller.registration.create', ['ref' => $resellerCode->code]),
+            'https://reseller.feederglobal.tech/auth/register?ref='.urlencode($resellerCode->code),
             $summary['referral_link']
         );
 
@@ -91,7 +91,7 @@ class ResellerDashboardMyTeamTest extends TestCase
         $this->assertSame(1, $otherSummary['active_members']);
         $this->assertSame(1, $otherSummary['inactive_members']);
         $this->assertSame(
-            route('reseller.registration.create', ['ref' => $otherCode->code]),
+            'https://reseller.feederglobal.tech/auth/register?ref='.urlencode($otherCode->code),
             $otherSummary['referral_link']
         );
 
@@ -103,13 +103,13 @@ class ResellerDashboardMyTeamTest extends TestCase
         $this->assertTeamCount($section, 'Active Members', 2);
         $this->assertTeamCount($section, 'Inactive Members', 2);
         $this->assertStringContainsString(
-            htmlspecialchars(route('reseller.registration.create', ['ref' => $resellerCode->code]), ENT_QUOTES),
+            htmlspecialchars('https://reseller.feederglobal.tech/auth/register?ref='.urlencode($resellerCode->code), ENT_QUOTES),
             $section
         );
         $this->assertStringContainsString('Copy Link', $section);
         $this->assertStringNotContainsString('FEEDER2026', $section);
         $this->assertStringNotContainsString(
-            htmlspecialchars(route('reseller.registration.create', ['ref' => $otherCode->code]), ENT_QUOTES),
+            htmlspecialchars('https://reseller.feederglobal.tech/auth/register?ref='.urlencode($otherCode->code), ENT_QUOTES),
             $section
         );
     }
@@ -157,7 +157,7 @@ class ResellerDashboardMyTeamTest extends TestCase
         $this->assertSame(1, $beforeCount);
         $this->assertSame(1, $afterCount);
         $this->assertSame(
-            route('reseller.registration.create', ['ref' => $existing->code]),
+            'https://reseller.feederglobal.tech/auth/register?ref='.urlencode($existing->code),
             $summary['referral_link']
         );
         $this->assertStringContainsString('ref='.urlencode($existing->code), (string) $summary['referral_link']);

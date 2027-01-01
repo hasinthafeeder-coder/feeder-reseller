@@ -6,6 +6,7 @@
     use Feeder\Core\Enums\OrderAssignmentState;
     use Feeder\Core\Enums\OrderSource;
     use Feeder\Core\Enums\OrderStatus;
+    use Feeder\Core\Enums\OrderType;
     use Feeder\Core\Support\CurrencyDisplay;
     use Feeder\Core\Services\Order\CallCenterAgentEligibilityService;
 
@@ -37,6 +38,10 @@
         : OrderSource::tryFrom((string) $order->source);
     $sourceLabel = $sourceEnum?->label() ?? (string) ($order->source ?? '—');
     $sourceIsMeta = $sourceEnum === OrderSource::META_IMPORT;
+    $orderTypeEnum = $order->order_type instanceof OrderType
+        ? $order->order_type
+        : OrderType::tryFrom((string) $order->order_type);
+    $orderTypeDisplay = $orderTypeEnum?->value ?? (string) ($order->order_type ?: '—');
 
     $createdAtDisplay = optional($order->created_at)->format('M j, Y · g:i A') ?? '—';
     $marketDisplay = $order->market?->name ?? ($order->market_code_snapshot ?: '—');
@@ -328,6 +333,10 @@
                                 {{ $sourceLabel }}
                             </span>
                         </div>
+                    </div>
+                    <div class="order-show-meta-item">
+                        <div class="order-show-meta-label">Order type</div>
+                        <div class="order-show-meta-value">{{ $orderTypeDisplay }}</div>
                     </div>
                     <div class="order-show-meta-item">
                         <div class="order-show-meta-label">Created</div>

@@ -10,8 +10,10 @@ use Feeder\Core\Models\Company;
 use Feeder\Core\Models\Permission;
 use Feeder\Core\Models\Portal;
 use Feeder\Core\Models\Role;
+use Feeder\Core\Models\ReferralCode;
 use Feeder\Core\Models\User;
 use Feeder\Core\Models\UserProfile;
+use Feeder\Core\Services\Referral\ReferralService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -78,6 +80,23 @@ class ResellerProfilePageTest extends TestCase
         $response->assertDontSee('Delete Account');
         $response->assertDontSee('Once your account is deleted');
         $response->assertDontSee('send-verification');
+    }
+
+    public function test_my_profile_referral_link_uses_canonical_reseller_registration_url(): void
+    {
+        $owner = $this->createOwner('Referral Profile Co', 'Referral', 'Owner');
+        $this->grantDirectPermissions($owner, ['dashboard.view']);
+        $code = app(ReferralService::class)->ensureUserHasReferralCode($owner);
+
+        $expected = 'https://reseller.feederglobal.tech/auth/register?ref='.urlencode((string) $code->code);
+
+        $response = $this->actingAs($owner->fresh(['company', 'profile', 'role.portal', 'referralCode']))
+            ->get(route('profile.edit'));
+
+        $response->assertOk();
+        $response->assertSee($expected, false);
+        $this->assertSame($expected, app(ReferralService::class)->registrationUrl((string) $code->code));
+        $this->assertNotNull(ReferralCode::query()->where('user_id', $owner->id)->first());
     }
 
     public function test_my_profile_does_not_show_another_company(): void

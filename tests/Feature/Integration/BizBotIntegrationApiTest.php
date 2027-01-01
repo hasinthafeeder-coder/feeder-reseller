@@ -12,6 +12,8 @@ use Feeder\Core\Enums\SupplierType;
 use Feeder\Core\Enums\UserStatus;
 use Feeder\Core\Enums\UserType;
 use Feeder\Core\Models\Company;
+use Feeder\Core\Models\Courier;
+use Feeder\Core\Models\CourierCity;
 use Feeder\Core\Models\IntegrationGrant;
 use Feeder\Core\Models\IntegrationOutboxEvent;
 use Feeder\Core\Models\Portal;
@@ -395,6 +397,40 @@ class BizBotIntegrationApiTest extends TestCase
             ->get(route('integrations.bizbot.show'))
             ->assertOk()
             ->assertSee('API key', false);
+    }
+
+    public function test_city_lookup_requires_grant_and_matches_active_courier_cities(): void
+    {
+        [$client, $secret, , $grantA] = $this->bootBizBotFixture('Alpha Product');
+        [, $grantB] = $this->bootSecondReseller($client, $secret, 'Beta Product');
+
+        $courier = Courier::query()->create([
+            'code' => 'CT'.strtoupper(Str::random(6)),
+            'name' => 'City Courier',
+            'is_active' => true,
+        ]);
+        CourierCity::query()->create([
+            'courier_id' => $courier->id,
+            'district_name' => 'Colombo',
+            'city_name' => 'Colombo',
+            'name' => 'Colombo',
+            'external_city_code' => 'C'.Str::upper(Str::random(8)),
+            'external_district_code' => 'D'.Str::upper(Str::random(4)),
+            'is_active' => true,
+        ]);
+
+        $this->signedIntegrationRequest('GET', '/api/integration/v1/cities?name=Colombo', $client, $secret)
+            ->assertStatus(401)
+            ->assertJsonPath('error.code', 'GRANT_INVALID');
+
+        $this->signedIntegrationRequest('GET', '/api/integration/v1/cities?name=Colombo', $client, $secret, $grantA)
+            ->assertOk()
+            ->assertJsonPath('data.matched', true)
+            ->assertJsonPath('data.city_name', 'Colombo');
+
+        $this->signedIntegrationRequest('GET', '/api/integration/v1/cities?name=NotARealCity', $client, $secret, $grantB)
+            ->assertOk()
+            ->assertJsonPath('data.matched', false);
     }
 
     /**

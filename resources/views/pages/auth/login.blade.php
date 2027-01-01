@@ -45,6 +45,10 @@
                                 <div class="alert alert-danger mb-3">
                                     {{ $errors->first() }}
                                 </div>
+                            @elseif (session('error'))
+                                <div class="alert alert-danger mb-3">
+                                    {{ session('error') }}
+                                </div>
                             @endif
                             <div class="mb-20">
                                 <label class="label fs-16 mb-2">Email or Phone Number</label>

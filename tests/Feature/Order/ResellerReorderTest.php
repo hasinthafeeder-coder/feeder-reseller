@@ -8,7 +8,9 @@ use Feeder\Core\Enums\CompanyStatus;
 use Feeder\Core\Enums\OrderCommentContextType;
 use Feeder\Core\Enums\OrderPaymentMethod;
 use Feeder\Core\Enums\OrderPaymentReviewStatus;
+use Feeder\Core\Enums\OrderSource;
 use Feeder\Core\Enums\OrderStatus;
+use Feeder\Core\Enums\OrderType;
 use Feeder\Core\Enums\PortalCode;
 use Feeder\Core\Enums\ProductStatus;
 use Feeder\Core\Enums\ResellerReturnReason;
@@ -101,6 +103,10 @@ class ResellerReorderTest extends TestCase
 
         $this->assertNotSame((int) $original->id, (int) $new->id);
         $this->assertSame(OrderStatus::PENDING, $new->status);
+        $this->assertSame(OrderType::REORDER, $new->order_type);
+        $this->assertSame(OrderSource::MANUAL, $new->source);
+        $this->assertNull($new->confirmed_at);
+        $this->assertNull($new->shipment);
         $response->assertJsonPath('data.status', OrderStatus::PENDING->value);
         $response->assertJsonPath('data.source_order_number', $original->order_number);
         $response->assertJsonPath('data.replayed', false);
@@ -143,6 +149,8 @@ class ResellerReorderTest extends TestCase
 
         $new = Order::query()->where('uuid', $response->json('data.uuid'))->firstOrFail();
         $this->assertSame(OrderStatus::PENDING, $new->status);
+        $this->assertSame(OrderType::REORDER, $new->order_type);
+        $this->assertSame(OrderSource::MANUAL, $new->source);
         $this->assertNull($new->returned_at);
         $this->assertSame(OrderStatus::RETURNED, $original->fresh()->status);
     }
@@ -158,6 +166,8 @@ class ResellerReorderTest extends TestCase
             'supplier_id' => $supplier->id,
             'items' => [['product_variant_id' => $variant->id, 'quantity' => 1]],
         ]));
+        $this->assertSame(OrderType::NEW, $pending->order_type);
+        $this->assertSame(OrderSource::MANUAL, $pending->source);
 
         $before = $this->companyOrderCount($reseller);
 
@@ -723,6 +733,29 @@ class ResellerReorderTest extends TestCase
         $row = $this->row($this->ordersFrom($content), $original->order_number);
         $this->assertTrue($row['can_reorder']);
         $this->assertSame(route('orders.reorder', ['order' => $original->uuid]), $row['reorder_url']);
+    }
+
+    public function test_reorder_show_page_displays_reorder_type_and_keeps_manual_source(): void
+    {
+        $reseller = $this->makeReseller(['orders.create', 'orders.view']);
+        $supplier = $this->makeSupplierUser();
+        $this->assignSupplier($reseller, $supplier);
+        $variant = $this->makeVariant($supplier);
+
+        $original = $this->makeCompletedOrder($reseller, OrderStatus::DELIVERED, [
+            'supplier_id' => $supplier->id,
+            'items' => [['product_variant_id' => $variant->id, 'quantity' => 1]],
+        ]);
+
+        $createdUuid = (string) $this->postReorder($reseller, $original)->assertOk()->json('data.uuid');
+        $created = Order::query()->where('uuid', $createdUuid)->firstOrFail();
+
+        $this->actingAs($reseller)
+            ->get(route('orders.show', $created))
+            ->assertOk()
+            ->assertSee('Order type')
+            ->assertSee('>REORDER</div>', false)
+            ->assertSee('Manual');
     }
 
     /**

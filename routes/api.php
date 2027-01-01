@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Integration\IntegrationCityController;
 use App\Http\Controllers\Integration\IntegrationCompanyController;
 use App\Http\Controllers\Integration\IntegrationCredentialExchangeController;
 use App\Http\Controllers\Integration\IntegrationEligibilityController;
@@ -59,6 +60,9 @@ Route::prefix('integration/v1')->name('integration.v1.')->middleware([
             Route::get('/stock', IntegrationStockController::class)
                 ->middleware('integration.grant_auth:stock:read')
                 ->name('stock');
+            Route::get('/cities', IntegrationCityController::class)
+                ->middleware('integration.grant_auth:catalog:read')
+                ->name('cities');
             Route::get('/files/{fileUuid}', IntegrationFileController::class)
                 ->middleware('integration.grant_auth:catalog:read')
                 ->where('fileUuid', '[A-Za-z0-9\\-]{8,64}')
