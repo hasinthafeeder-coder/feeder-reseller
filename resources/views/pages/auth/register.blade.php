@@ -2210,7 +2210,6 @@
 
             function validateAddressField() {
                 const value = address.value.trim();
-                address.value = value;
 
                 if (value.length === 0) {
                     setFieldError(address, 'Residential address is required.');
@@ -2266,6 +2265,7 @@
             }
 
             function validateStepTwoForm() {
+                address.value = address.value.trim();
                 const firstNameValid = validateFirstNameField();
                 const lastNameValid = validateLastNameField();
                 const addressValid = validateAddressField();
@@ -2372,7 +2372,6 @@
 
             function validateCompanyAddressField() {
                 const value = companyAddress.value.trim();
-                companyAddress.value = value;
 
                 if (value.length === 0) {
                     setFieldError(companyAddress, 'Company address is required.');
@@ -2458,6 +2457,7 @@
 
             function validateStepThreeForm() {
                 companyName.value = companyName.value.trim();
+                companyAddress.value = companyAddress.value.trim();
                 const nameValid = validateCompanyNameField();
                 const addressValid = validateCompanyAddressField();
                 const phoneValid = validateCustomerCarePhoneField();
@@ -2794,6 +2794,7 @@
                     } else if (field === lastName) {
                         validateLastNameField();
                     } else {
+                        address.value = address.value.trim();
                         validateAddressField();
                     }
                 });
@@ -3062,6 +3063,7 @@
                         companyName.value = companyName.value.trim();
                         validateCompanyNameField();
                     } else {
+                        companyAddress.value = companyAddress.value.trim();
                         validateCompanyAddressField();
                     }
                 });
