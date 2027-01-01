@@ -174,8 +174,14 @@
         .registration-combobox-option.is-active,
         .registration-combobox-option:focus {
             background: rgba(239, 73, 35, 0.08);
-            outline: none;
             color: #EF4923;
+        }
+
+        .registration-combobox-option:focus-visible,
+        .password-toggle-btn:focus-visible,
+        .auth-theme-toggle:focus-visible {
+            outline: 2px solid #EF4923;
+            outline-offset: 2px;
         }
 
         .registration-combobox-empty {
@@ -286,9 +292,6 @@
 
         .upload-square.has-saved-photo .upload-saved-label {
             display: block;
-        }
-
-        min-height: 100%;
         }
 
         .btn-primary {
@@ -494,6 +497,142 @@
             .wizard-step p {
                 font-size: 13px;
             }
+        }
+
+        .register-card .form-control:-webkit-autofill,
+        .register-card .form-control:-webkit-autofill:hover,
+        .register-card .form-control:-webkit-autofill:focus,
+        .register-card .form-select:-webkit-autofill {
+            -webkit-text-fill-color: #475569;
+            caret-color: #475569;
+            box-shadow: 0 0 0 1000px #fff inset;
+            transition: background-color 9999s ease-out;
+        }
+
+        [data-theme="dark"] .register-shell {
+            color-scheme: dark;
+        }
+
+        [data-theme="dark"] .register-card p {
+            color: #94a3b8 !important;
+        }
+
+        [data-theme="dark"] .register-card .wizard-tabs2 .nav-item .nav-link {
+            background-color: transparent;
+        }
+
+        [data-theme="dark"] .register-card .wizard-step h4 {
+            color: #f8fafc;
+        }
+
+        [data-theme="dark"] .register-card .wizard-step.active-step h4,
+        [data-theme="dark"] .register-card .wizard-step.completed-step h4 {
+            color: #EF4923;
+        }
+
+        [data-theme="dark"] .register-card .form-control,
+        [data-theme="dark"] .register-card .form-select {
+            background-color: #1b232d !important;
+            border-color: rgba(255, 255, 255, 0.15) !important;
+            color: #fff !important;
+            color-scheme: dark;
+        }
+
+        [data-theme="dark"] .register-card .form-select {
+            --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23e2e8f0' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+        }
+
+        [data-theme="dark"] .register-card .form-control:focus,
+        [data-theme="dark"] .register-card .form-select:focus {
+            background-color: #1b232d !important;
+            border-color: #EF4923 !important;
+            color: #fff !important;
+            box-shadow: 0 0 0 0.2rem rgba(239, 73, 35, 0.28);
+        }
+
+        [data-theme="dark"] .register-card .form-control.is-invalid,
+        [data-theme="dark"] .register-card .form-select.is-invalid {
+            border-color: #f87171 !important;
+            box-shadow: 0 0 0 0.2rem rgba(248, 113, 113, 0.18);
+        }
+
+        [data-theme="dark"] .register-card .form-control:disabled,
+        [data-theme="dark"] .register-card .form-control[readonly],
+        [data-theme="dark"] .register-card .form-select:disabled,
+        [data-theme="dark"] .registration-combobox.is-disabled .form-control {
+            background-color: #151c24 !important;
+            color: #cbd5e1 !important;
+        }
+
+        [data-theme="dark"] .register-card .form-control::placeholder {
+            color: #94a3b8;
+        }
+
+        [data-theme="dark"] .register-card .form-control:-webkit-autofill,
+        [data-theme="dark"] .register-card .form-control:-webkit-autofill:hover,
+        [data-theme="dark"] .register-card .form-control:-webkit-autofill:focus,
+        [data-theme="dark"] .register-card .form-select:-webkit-autofill {
+            -webkit-text-fill-color: #ffffff;
+            caret-color: #ffffff;
+            box-shadow: 0 0 0 1000px #1b232d inset;
+        }
+
+        [data-theme="dark"] .register-card .form-control::file-selector-button {
+            background-color: #28333f;
+            color: #e2e8f0;
+        }
+
+        [data-theme="dark"] .input-icon,
+        [data-theme="dark"] .password-toggle-btn {
+            color: #cbd5e1;
+        }
+
+        [data-theme="dark"] .field-error {
+            color: #fca5a5;
+        }
+
+        [data-theme="dark"] .register-card .alert-warning {
+            background-color: #493624;
+            border-color: rgba(255, 224, 176, 0.28);
+            color: #ffe0b0;
+        }
+
+        [data-theme="dark"] .register-card .text-success {
+            color: #86efac !important;
+        }
+
+        [data-theme="dark"] .registration-combobox-list {
+            background: #1b232d;
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        [data-theme="dark"] .registration-combobox-list li,
+        [data-theme="dark"] .registration-combobox-option {
+            color: #e2e8f0 !important;
+        }
+
+        [data-theme="dark"] .registration-combobox-option:hover,
+        [data-theme="dark"] .registration-combobox-option.is-active,
+        [data-theme="dark"] .registration-combobox-option:focus {
+            background: rgba(239, 73, 35, 0.16);
+            color: #ffb39f !important;
+        }
+
+        [data-theme="dark"] .registration-combobox-list li.registration-combobox-empty {
+            color: #94a3b8 !important;
+        }
+
+        [data-theme="dark"] .upload-square {
+            background: linear-gradient(180deg, rgba(239, 73, 35, 0.12), rgba(239, 73, 35, 0.04));
+            border-color: rgba(239, 73, 35, 0.28);
+        }
+
+        [data-theme="dark"] .upload-chip {
+            background: rgba(27, 35, 45, 0.96);
+            border-color: rgba(239, 73, 35, 0.35);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+            color: #ffb39f;
         }
     </style>
 
@@ -1066,6 +1205,10 @@
         </div>
     </div>
 
+    <button type="button" class="auth-theme-toggle switch-toggle" id="switch-toggle" aria-label="Toggle color theme">
+        <span class="material-symbols-outlined" id="authThemeIcon" aria-hidden="true">dark_mode</span>
+    </button>
+
     <!-- Link Of JS File -->
     <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('assets/js/sidebar-menu.js') }}"></script>
@@ -1179,6 +1322,12 @@
                 }
 
                 authThemeIcon.textContent = document.body.getAttribute('data-theme') === 'dark' ? 'light_mode' : 'dark_mode';
+            }
+
+            if (themeToggleButton) {
+                themeToggleButton.addEventListener('click', function() {
+                    window.requestAnimationFrame(syncThemeIcon);
+                });
             }
 
             function syncMobileSummary(activeIndex) {
@@ -2211,7 +2360,6 @@
 
             function validateCompanyNameField() {
                 const value = companyName.value.trim();
-                companyName.value = value;
 
                 if (value.length === 0) {
                     setFieldError(companyName, 'Company name is required.');
@@ -2309,6 +2457,7 @@
             }
 
             function validateStepThreeForm() {
+                companyName.value = companyName.value.trim();
                 const nameValid = validateCompanyNameField();
                 const addressValid = validateCompanyAddressField();
                 const phoneValid = validateCustomerCarePhoneField();
@@ -2910,6 +3059,7 @@
 
                 field.addEventListener('blur', function() {
                     if (field === companyName) {
+                        companyName.value = companyName.value.trim();
                         validateCompanyNameField();
                     } else {
                         validateCompanyAddressField();

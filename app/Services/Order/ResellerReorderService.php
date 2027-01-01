@@ -5,6 +5,7 @@ namespace App\Services\Order;
 use Feeder\Core\Enums\OrderCommentContextType;
 use Feeder\Core\Enums\OrderPaymentMethod;
 use Feeder\Core\Enums\OrderStatus;
+use Feeder\Core\Enums\OrderType;
 use Feeder\Core\Exceptions\DuplicateOrderWarningException;
 use Feeder\Core\Models\Order;
 use Feeder\Core\Models\OrderItem;
@@ -23,8 +24,8 @@ use Throwable;
  * Re-order adapter for completed (DELIVERED / RETURNED) reseller orders.
  *
  * The new order copies the original's customer, address, variants, quantities,
- * supplier, market and draft courier selection, and is created through
- * ResellerManualOrderService so product eligibility, pricing, courier fees,
+ * supplier, market and draft courier selection, is stored as order type REORDER,
+ * and is created through ResellerManualOrderService so product eligibility, pricing, courier fees,
  * service-charge snapshots, commission snapshots and CCA rules are re-applied
  * as of now. Discount, shipment, payment, CCA and completion state are never copied.
  *
@@ -230,6 +231,7 @@ class ResellerReorderService
             'payment_method' => OrderPaymentMethod::COD->value,
             'intent' => ResellerManualOrderService::INTENT_SEND_TO_CALL_CENTER,
             'assignment_target' => ResellerManualOrderService::ASSIGNMENT_UNASSIGNED,
+            'order_type' => OrderType::REORDER,
         ];
 
         try {

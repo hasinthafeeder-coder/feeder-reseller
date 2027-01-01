@@ -6,6 +6,7 @@ use Feeder\Core\Enums\UserStatus;
 use Feeder\Core\Enums\UserType;
 use Feeder\Core\Models\ReferralRelationship;
 use Feeder\Core\Models\User;
+use Feeder\Core\Services\Referral\ReferralService;
 
 /**
  * Reseller dashboard My Team card.
@@ -17,6 +18,10 @@ use Feeder\Core\Models\User;
  */
 class ResellerDashboardMyTeamService
 {
+    public function __construct(
+        private readonly ReferralService $referralService,
+    ) {}
+
     /**
      * @return array{
      *     team_members: int,
@@ -96,6 +101,7 @@ class ResellerDashboardMyTeamService
             return null;
         }
 
-        return route('reseller.registration.create', ['ref' => $code]);
+        return $this->referralService->registrationUrl($code)
+            ?? route('reseller.registration.create', ['ref' => $code]);
     }
 }

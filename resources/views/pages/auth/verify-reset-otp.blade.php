@@ -39,12 +39,6 @@
                             </p>
                         </div>
 
-                        @if (config('app.debug') && session('debug_otp'))
-                            <div class="alert alert-warning mb-4">
-                                <strong>Development OTP:</strong>
-                                {{ session('debug_otp') }}
-                            </div>
-                        @endif
                         <form method="POST" action="{{ route('password.reset.verify.submit') }}">
                             @csrf
 

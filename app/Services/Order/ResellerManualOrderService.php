@@ -36,6 +36,8 @@ use Throwable;
  * Send to Call Center creates NEW + PENDING with the chosen assignment.
  * Confirm Order creates NEW + PENDING, books the draft courier, then
  * transitions to CONFIRMED only after a successful waybill.
+ * Reseller re-orders reuse this adapter and pass order_type REORDER.
+ * Browser create/import payloads must never supply order_type.
  */
 
 class ResellerManualOrderService
@@ -80,7 +82,8 @@ class ResellerManualOrderService
      *     payment_method?: string,
      *     intent?: string,
      *     assignment_target?: string,
-     *     assign_cca_id?: int|null
+     *     assign_cca_id?: int|null,
+     *     order_type?: OrderType
      * }  $input
      *
      * courier_fee_amount is applied only when no courier is selected (import / fee-only drafts).
@@ -171,7 +174,7 @@ class ResellerManualOrderService
         }
         $payload = [
             'source' => OrderSource::MANUAL,
-            'order_type' => OrderType::NEW,
+            'order_type' => $this->resolveCreateOrderType($input),
             'market_id' => (int) $market->id,
             'reseller_id' => (int) $commercialReseller->id,
             'reseller_company_id' => (int) $actor->company_id,
@@ -870,5 +873,17 @@ class ResellerManualOrderService
                 'selected_selling_price' => round((float) $item->unit_selling_price, 2),
             ];
         })->values()->all();
+    }
+
+    /**
+     * Ordinary reseller creates stay NEW. Only an internal REORDER marker is honoured.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    private function resolveCreateOrderType(array $input): OrderType
+    {
+        return ($input['order_type'] ?? null) === OrderType::REORDER
+            ? OrderType::REORDER
+            : OrderType::NEW;
     }
 }

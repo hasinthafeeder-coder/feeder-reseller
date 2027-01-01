@@ -16,6 +16,7 @@ use Feeder\Core\Models\Company;
 use Feeder\Core\Models\User;
 use Feeder\Core\Services\Order\CallCenterAgentEligibilityService;
 use Feeder\Core\Services\PortalFinancialOverviewMarkets;
+use Feeder\Core\Services\Referral\ReferralService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
@@ -38,6 +39,7 @@ class ResellerMyProfileService
         private readonly ResellerDashboardProductActivityService $productActivity,
         private readonly PortalFinancialOverviewMarkets $overviewMarkets,
         private readonly ResellerSettlementInvoiceReadService $invoices,
+        private readonly ReferralService $referralService,
     ) {}
 
     /**
@@ -174,7 +176,8 @@ class ResellerMyProfileService
             'visible' => true,
             'code' => $code !== '' ? $code : 'Not Created',
             'link' => $code !== ''
-                ? route('reseller.registration.create', ['ref' => $code])
+                ? ($this->referralService->registrationUrl($code)
+                    ?? route('reseller.registration.create', ['ref' => $code]))
                 : null,
             'status_label' => ! $available
                 ? ($referralCode === null ? 'Not Created' : 'Unavailable')

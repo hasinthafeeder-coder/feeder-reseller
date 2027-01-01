@@ -132,6 +132,7 @@ class ResellerManualOrderCreateTest extends TestCase
                 ['product_variant_id' => $variant->id, 'quantity' => 2],
             ],
             'discount_amount' => 50,
+            'order_type' => OrderType::REORDER->value,
         ]));
 
         $order = Order::query()->where('primary_phone_snapshot', $phone)->first();
@@ -141,6 +142,13 @@ class ResellerManualOrderCreateTest extends TestCase
         $this->assertSame(OrderStatus::PENDING, $order->status);
         $this->assertSame(OrderSource::MANUAL, $order->source);
         $this->assertSame(OrderType::NEW, $order->order_type);
+
+        $this->actingAs($reseller)
+            ->get(route('orders.show', $order))
+            ->assertOk()
+            ->assertSee('Order type')
+            ->assertSee('>NEW</div>', false)
+            ->assertDontSee('>REORDER</div>', false);
         $this->assertSame((int) $reseller->company_id, (int) $order->reseller_company_id);
         $this->assertSame((int) $reseller->id, (int) $order->reseller_id);
         $this->assertNull($order->cca_id);

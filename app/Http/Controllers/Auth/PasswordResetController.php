@@ -25,15 +25,15 @@ class PasswordResetController extends Controller
         ForgetPasswordRequest $request
     ): RedirectResponse {
 
-        $result = $this->passwordResetService->sendOtp(
-            $request->phone
+        $this->passwordResetService->sendOtp(
+            $request->phone,
+            $request->ip(),
         );
 
         return redirect()
             ->route('password.reset.verify', [
                 'phone' => $request->phone,
-            ])
-            ->with('debug_otp', $result['otp']);
+            ]);
     }
 
     public function verify(): View
